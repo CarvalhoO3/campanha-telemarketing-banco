@@ -1,0 +1,72 @@
+table decis
+
+	/// Conversão dos clientes da faixa de pontuação.
+	measure 'Conversão do Decil' = DIVIDE(SUM(decis[vendas]), SUM(decis[clientes]))
+		formatString: 0.0%
+
+	/// Quantas vezes a conversão média do teste.
+	measure 'Lift' = DIVIDE([Conversão do Decil], CALCULATE([Conversão do Decil], REMOVEFILTERS(decis)))
+		formatString: 0.00
+
+	/// Parte das vendas já alcançada ligando para a lista em ordem de pontuação, até esta faixa.
+	measure '% Vendas Acumulada' = 
+			VAR d = MAX(decis[decil])
+			RETURN DIVIDE(
+			    CALCULATE(SUM(decis[vendas]), REMOVEFILTERS(decis), decis[decil] <= d),
+			    CALCULATE(SUM(decis[vendas]), REMOVEFILTERS(decis)))
+		formatString: 0.0%
+
+	/// Parte das ligações gasta até esta faixa.
+	measure '% Ligações Acumulada' = 
+			VAR d = MAX(decis[decil])
+			RETURN DIVIDE(
+			    CALCULATE(SUM(decis[ligacoes]), REMOVEFILTERS(decis), decis[decil] <= d),
+			    CALCULATE(SUM(decis[ligacoes]), REMOVEFILTERS(decis)))
+		formatString: 0.0%
+
+	/// Vendas mantidas ligando só para os 30% com maior pontuação.
+	measure '% Vendas nos 30% Mais Prováveis' = CALCULATE([% Vendas Acumulada], decis[decil] = 3)
+		formatString: 0.0%
+
+	column decil
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: decil
+
+	column faixa
+		dataType: string
+		summarizeBy: none
+		sourceColumn: faixa
+		sortByColumn: decil
+
+	column clientes
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: clientes
+
+	column vendas
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: vendas
+
+	column ligacoes
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: ligacoes
+
+	partition decis = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(PastaDados, "http") then Web.Contents(PastaDados & "08_decis_pontuacao.csv") else File.Contents(PastaDados & "08_decis_pontuacao.csv"),
+				    Fonte = Csv.Document(Bytes, [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Cab = Table.TransformColumnNames(Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]), each Text.Replace(_, Character.FromNumber(65279), "")),
+				    Sel = Table.SelectColumns(Cab, {"decil", "clientes", "vendas", "ligacoes"}),
+				    Tipos = Table.TransformColumnTypes(Sel, {{"decil", Int64.Type}, {"clientes", Int64.Type}, {"vendas", Int64.Type}, {"ligacoes", Int64.Type}}, "en-US"),
+				    Rotulo = Table.AddColumn(Tipos, "faixa", each Text.From([decil] * 10) & "%", type text)
+				in
+				    Rotulo

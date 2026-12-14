@@ -1,0 +1,78 @@
+table ligacoes
+
+	/// Clientes contatados na campanha.
+	measure 'Contatos' = SUM(ligacoes[clientes])
+		formatString: #,0
+
+	/// Clientes que compraram o depósito a prazo.
+	measure 'Vendas Totais' = SUM(ligacoes[vendas])
+		formatString: #,0
+
+	/// Total de ligações feitas (cada cliente conta todas as que recebeu).
+	measure 'Ligações' = SUMX(ligacoes, ligacoes[ligacoes_recebidas] * ligacoes[clientes])
+		formatString: #,0
+
+	/// Vendas sobre clientes contatados.
+	measure 'Taxa de Conversão' = DIVIDE([Vendas Totais], [Contatos])
+		formatString: 0.00%
+
+	/// Quantas ligações foram feitas para cada venda.
+	measure 'Ligações por Venda' = DIVIDE([Ligações], [Vendas Totais])
+		formatString: 0.0
+
+	/// Chance de a k-ésima ligação vender: quem comprou nela, entre os clientes que chegaram a recebê-la.
+	measure 'Conversão na Ligação' = 
+			VAR k = MAX(ligacoes[ligacoes_recebidas])
+			VAR chegaram = CALCULATE([Contatos], ligacoes[ligacoes_recebidas] >= k, REMOVEFILTERS(ligacoes))
+			RETURN DIVIDE([Vendas Totais], chegaram)
+		formatString: 0.0%
+
+	/// Ligações que deixariam de ser feitas se o banco parasse depois da 4ª tentativa.
+	measure '% Ligações a Menos (parar na 4ª)' = 
+			VAR corte = 4
+			RETURN DIVIDE(
+			    SUMX(FILTER(ALL(ligacoes), ligacoes[ligacoes_recebidas] > corte), (ligacoes[ligacoes_recebidas] - corte) * ligacoes[clientes]),
+			    CALCULATE([Ligações], ALL(ligacoes)))
+		formatString: 0.0%
+
+	/// Limite de vendas perdidas parando depois da 4ª tentativa (vendas que aconteceram da 5ª em diante).
+	measure '% Vendas Perdidas (parar na 4ª)' = 
+			VAR corte = 4
+			RETURN DIVIDE(CALCULATE([Vendas Totais], ALL(ligacoes), ligacoes[ligacoes_recebidas] > corte), CALCULATE([Vendas Totais], ALL(ligacoes)))
+		formatString: 0.0%
+
+	column ligacoes_recebidas
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ligacoes_recebidas
+
+	column ligacao
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ligacao
+		sortByColumn: ligacoes_recebidas
+
+	column clientes
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: clientes
+
+	column vendas
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: vendas
+
+	partition ligacoes = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(PastaDados, "http") then Web.Contents(PastaDados & "11_ligacoes_por_cliente.csv") else File.Contents(PastaDados & "11_ligacoes_por_cliente.csv"),
+				    Fonte = Csv.Document(Bytes, [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Cab = Table.TransformColumnNames(Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]), each Text.Replace(_, Character.FromNumber(65279), "")),
+				    Tipos = Table.TransformColumnTypes(Cab, {{"ligacoes_recebidas", Int64.Type}, {"clientes", Int64.Type}, {"vendas", Int64.Type}}, "en-US"),
+				    Rotulo = Table.AddColumn(Tipos, "ligacao", each Text.From([ligacoes_recebidas]) & "ª", type text)
+				in
+				    Rotulo

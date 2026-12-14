@@ -27,9 +27,34 @@
 
 ## Method
 
-- **SQL (SQLite):** 11 commented queries in [`sql/`](sql/), with CTEs and window functions (`SUM() OVER` running totals for the "when to stop" analysis).
+- **SQL (SQLite):** 12 commented queries in [`sql/`](sql/), with CTEs and window functions (`SUM() OVER` running totals for the "when to stop" analysis).
 - **Score:** a logistic regression written with numpy, using 9 fields the bank knows before calling. Call duration was left out: it only exists after the call (sales lasted 553 seconds on average, against 221 for the rest). Fitted on 28,832 clients and tested on another 12,356: AUC 0.727. The top 10% converted 38.7%, the bottom 10% 3.6%. Fitting on the oldest 70% and testing on the newest 30%, the top 30% still held 51.0% of sales.
 - **Statistics:** two-proportion z tests with 95% intervals and a Bonferroni correction for 3 comparisons ([`resultados/testes_estatisticos.csv`](resultados/testes_estatisticos.csv)). Mobile vs landline: 9.5 points (8.9 to 10.1), with years mixed (see limitations).
+
+## Power BI dashboard
+
+![Power BI dashboard](powerbi/print.png)
+
+The [`powerbi/`](powerbi/) folder has the dashboard built in Power BI, saved as a Power BI project (PBIP), so the model and the report are plain text files you can read on GitHub.
+
+- **Tables:** `ligacoes` (clients and sales by number of calls received, from [`sql/11_ligacoes_por_cliente.sql`](sql/11_ligacoes_por_cliente.sql)), `decis` (the 10 score deciles) and `perfil` (four CSVs from `resultados/` combined in Power Query).
+- **DAX measures:** conversion rate, calls, conversion on the k-th call, % fewer calls and % sales lost when stopping after the 4th call, cumulative % of sales and of calls by score decile, lift and conversion by group.
+- **Check:** the numbers match [`resultados/numeros.json`](resultados/numeros.json): 41,188 clients, 11.27% conversion, 105,754 calls, 58.0% of sales from the top 30% of the list, 19.3% fewer calls stopping after the 4th and 65.1% conversion for previous buyers.
+
+```dax
+Conversão na Ligação =
+VAR k = MAX(ligacoes[ligacoes_recebidas])
+VAR chegaram = CALCULATE([Contatos], ligacoes[ligacoes_recebidas] >= k, REMOVEFILTERS(ligacoes))
+RETURN DIVIDE([Vendas Totais], chegaram)
+
+% Vendas Acumulada =
+VAR d = MAX(decis[decil])
+RETURN DIVIDE(
+    CALCULATE(SUM(decis[vendas]), REMOVEFILTERS(decis), decis[decil] <= d),
+    CALCULATE(SUM(decis[vendas]), REMOVEFILTERS(decis)))
+```
+
+**To open it:** install Power BI Desktop (free), open `powerbi/Telemarketing.pbip` and click **Refresh**. By default the data comes from the `resultados/` CSVs in this GitHub repository; to use local files, go to *Transform data > Edit parameters* and set `PastaDados` to your `resultados\` folder (ending with a backslash). The whole project is written by [`powerbi/gerar_pbip.py`](powerbi/gerar_pbip.py).
 
 ## Limitations
 
@@ -49,4 +74,4 @@ The script downloads the data from UCI into `dados/` if needed and rebuilds `res
 
 ## Tools
 
-SQL (SQLite), Python (pandas, numpy, matplotlib), HTML, CSS, JavaScript.
+SQL (SQLite), Python (pandas, numpy, matplotlib), Power BI (Power Query, DAX), HTML, CSS, JavaScript.

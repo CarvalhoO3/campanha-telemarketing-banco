@@ -40,7 +40,7 @@ A base bruta fica em `dados/` (fora do repositório); o `analise.py` baixa sozin
 ## O que foi feito
 
 1. **Conferência dos dados:** o script mostra linhas, colunas vazias, linhas repetidas (12, mantidas porque a base não tem identificador de cliente), valores "unknown" por coluna e as ligações com duração 0 (todas sem venda) antes das contas.
-2. **Banco SQLite** com a base inteira e **11 consultas SQL comentadas** na pasta [`sql/`](sql/):
+2. **Banco SQLite** com a base inteira e **12 consultas SQL comentadas** na pasta [`sql/`](sql/):
    - `00_visao_geral.sql`: contatos, vendas, ligações, ligações por venda
    - `01_ligacoes_retorno.sql`: chance de vender em cada ligação e o efeito de parar depois dela
    - `02_canal.sql`, `03_mes.sql`, `05_profissao.sql`, `06_faixa_idade.sql`, `07_campanha_anterior.sql`: conversão por grupo
@@ -48,6 +48,7 @@ A base bruta fica em `dados/` (fora do repositório); o `analise.py` baixa sozin
    - `08_decis_pontuacao.sql`: conversão e lift por décimo da pontuação
    - `09_simulador_segmentos.sql`: dados do simulador do painel, em faixas de 5% por segmento
    - `10_ano_canal.sql`: celular contra fixo dentro de cada ano estimado
+   - `11_ligacoes_por_cliente.sql`: clientes e vendas por número de ligações recebidas (base do painel no Power BI)
 3. **Pontuação explicável** em Python: regressão logística feita só com numpy (sem biblioteca de modelo), com 9 informações que o banco tem antes de ligar. Os pesos ficam em [`resultados/pesos_pontuacao.csv`](resultados/pesos_pontuacao.csv), em "vezes a chance".
 4. **Teste estatístico** das diferenças de conversão (teste z de duas proporções, com intervalo de 95% e p-valor) em [`resultados/testes_estatisticos.csv`](resultados/testes_estatisticos.csv).
 5. **Gráficos** em [`graficos/`](graficos/) (matplotlib) e **painel** de uma página: [`painel.html`](painel.html) ([ver online](https://carvalhoo3.github.io/campanha-telemarketing-banco/painel.html)). Os gráficos do painel são desenhados no navegador a partir dos resultados das consultas, sem biblioteca externa. Sem JavaScript, a página mostra as imagens e os números. O `analise.py` monta o painel a partir do modelo `painel_modelo.html`.
@@ -99,6 +100,33 @@ A pergunta é: a diferença entre dois grupos é grande demais para ser sorte? A
 
 Como são 3 comparações, o limite do p-valor foi dividido por 3 (correção de Bonferroni: abaixo de 0,0167), e as três continuam bem abaixo dele. Com milhares de clientes em cada grupo, diferenças desse tamanho praticamente não aparecem por acaso. O teste mostra que a diferença existe nesta base; não mostra a causa (quem tem celular pode ser diferente de quem tem fixo em outras coisas). Resultados em [`resultados/testes_estatisticos.csv`](resultados/testes_estatisticos.csv).
 
+## Painel no Power BI
+
+![Painel no Power BI](powerbi/print.png)
+
+A pasta [`powerbi/`](powerbi/) tem o painel montado no Power BI, salvo como projeto (formato PBIP). Nesse formato o modelo e o relatório viram arquivos de texto, então dá para ler as tabelas e as medidas DAX direto aqui no GitHub.
+
+- **Tabelas:** `ligacoes` (clientes e vendas por número de ligações recebidas, de [`sql/11_ligacoes_por_cliente.sql`](sql/11_ligacoes_por_cliente.sql)), `decis` (os 10 décimos da pontuação) e `perfil` (quatro CSVs de `resultados/` juntados no Power Query: campanha anterior, canal, idade e profissão).
+- **Medidas DAX:** Taxa de Conversão, Ligações, Ligações por Venda, Conversão na Ligação, % Ligações a Menos (parar na 4ª), % Vendas Perdidas (parar na 4ª), % Vendas Acumulada, % Ligações Acumulada, Lift e Conversão por grupo.
+- **Conferência:** os números do painel batem com [`resultados/numeros.json`](resultados/numeros.json): 41.188 clientes, 11,27% de conversão, 105.754 ligações, 58,0% das vendas ligando para 30% da lista, 19,3% menos ligações parando na 4ª e 65,1% de conversão de quem comprou na campanha anterior.
+
+Trecho das medidas ([`ligacoes.tmdl`](powerbi/Telemarketing.SemanticModel/definition/tables/ligacoes.tmdl) e [`decis.tmdl`](powerbi/Telemarketing.SemanticModel/definition/tables/decis.tmdl)):
+
+```dax
+Conversão na Ligação =
+VAR k = MAX(ligacoes[ligacoes_recebidas])
+VAR chegaram = CALCULATE([Contatos], ligacoes[ligacoes_recebidas] >= k, REMOVEFILTERS(ligacoes))
+RETURN DIVIDE([Vendas Totais], chegaram)
+
+% Vendas Acumulada =
+VAR d = MAX(decis[decil])
+RETURN DIVIDE(
+    CALCULATE(SUM(decis[vendas]), REMOVEFILTERS(decis), decis[decil] <= d),
+    CALCULATE(SUM(decis[vendas]), REMOVEFILTERS(decis)))
+```
+
+**Para abrir:** instale o Power BI Desktop (gratuito), abra `powerbi/Telemarketing.pbip` e clique em **Atualizar**. Por padrão os dados vêm dos CSVs de `resultados/` neste repositório no GitHub. Para usar os arquivos do seu computador, vá em *Transformar dados > Editar parâmetros* e troque `PastaDados` pelo caminho da pasta `resultados\` (com a barra no fim). O projeto inteiro é escrito pelo [`powerbi/gerar_pbip.py`](powerbi/gerar_pbip.py).
+
 ## Cuidados nas contas
 
 - **O ano pesa mais que o mês.** A base não traz o ano. Como o arquivo vem em ordem de data, o script conta um ano novo cada vez que o mês "volta" (por exemplo, de dezembro para março). Por essa estimativa, a conversão foi de 4,8% em 2008 para 19,5% em 2009 e 52,1% em 2010, e os meses de taxa alta (março, setembro, outubro, dezembro) são quase todos de 2009 e 2010. Por isso o mês não entrou na pontuação.
@@ -147,4 +175,4 @@ O `-I` faz o Python ignorar pacotes instalados só para o seu usuário. Se apare
 
 ## Ferramentas
 
-SQL (SQLite, com CTE e funções de janela), Python (pandas, numpy, matplotlib), regressão logística e teste de hipótese feitos à mão com numpy, HTML/CSS/JavaScript.
+SQL (SQLite, com CTE e funções de janela), Python (pandas, numpy, matplotlib), regressão logística e teste de hipótese feitos à mão com numpy, Power BI (Power Query e DAX), HTML/CSS/JavaScript.

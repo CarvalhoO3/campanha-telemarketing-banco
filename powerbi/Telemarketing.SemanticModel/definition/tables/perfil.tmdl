@@ -1,0 +1,67 @@
+table perfil
+
+	/// Vendas sobre contatos do grupo.
+	measure 'Conversão' = DIVIDE(SUM(perfil[vendas]), SUM(perfil[contatos]))
+		formatString: 0.0%
+
+	/// Conversão de quem comprou na campanha anterior.
+	measure 'Conversão de Quem Comprou Antes' = CALCULATE([Conversão], perfil[segmento] = "Comprou na anterior")
+		formatString: 0.0%
+
+	/// Conversão do grupo dividida pela conversão geral.
+	measure 'Vezes a Média' = DIVIDE([Conversão], [Taxa de Conversão])
+		formatString: 0.0
+
+	column grupo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: grupo
+
+	column segmento
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segmento
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ordem
+		isHidden
+
+	column contatos
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: contatos
+
+	column vendas
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: vendas
+
+	partition perfil = m
+		mode: import
+		source =
+				let
+				    Ler = (arquivo as text, chave as text, grupo as text) as table =>
+				        let
+				            Bytes = if Text.StartsWith(PastaDados, "http") then Web.Contents(PastaDados & arquivo) else File.Contents(PastaDados & arquivo),
+				            Fonte = Csv.Document(Bytes, [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				            Cab = Table.TransformColumnNames(Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]), each Text.Replace(_, Character.FromNumber(65279), "")),
+				            Sel = Table.SelectColumns(Cab, {chave, "contatos", "vendas"}),
+				            Ren = Table.RenameColumns(Sel, {{chave, "segmento"}}),
+				            Ordem = Table.AddIndexColumn(Ren, "ordem", 1, 1, Int64.Type),
+				            Grupo = Table.AddColumn(Ordem, "grupo", each grupo, type text)
+				        in
+				            Grupo,
+				    Tudo = Table.Combine({
+				        Ler("07_campanha_anterior.csv", "campanha_anterior", "Campanha anterior"),
+				        Ler("02_canal.csv", "canal", "Canal"),
+				        Ler("06_faixa_idade.csv", "faixa_idade", "Idade"),
+				        Ler("05_profissao.csv", "profissao", "Profissão")}),
+				    Tipos = Table.TransformColumnTypes(Tudo, {{"segmento", type text}, {"contatos", Int64.Type}, {"vendas", Int64.Type}}, "en-US")
+				in
+				    Tipos

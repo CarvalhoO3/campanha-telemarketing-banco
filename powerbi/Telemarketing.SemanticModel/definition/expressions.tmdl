@@ -1,0 +1,3 @@
+/// Pasta (ou endereço na internet) onde estão os CSVs de resultados/. Termina com barra.
+expression PastaDados = "https://raw.githubusercontent.com/CarvalhoO3/campanha-telemarketing-banco/main/resultados/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
