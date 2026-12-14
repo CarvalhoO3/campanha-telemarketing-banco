@@ -1,0 +1,36 @@
+﻿variavel,valor,referencia,peso,vezes_a_chance,clientes_no_ajuste
+Campanha anterior,comprou,não foi contatado,2.451,11.6,970
+Idade,65 ou mais,25 a 34,1.395,4.03,464
+Profissão,Estudante,Administrativo,0.624,1.87,589
+Escolaridade,sem escolaridade,superior,0.6,1.82,14
+Estado civil,não informado,casado,0.531,1.7,51
+Idade,55 a 64,25 a 34,0.278,1.32,2500
+Idade,até 24,25 a 34,0.25,1.28,727
+Profissão,Desempregado,Administrativo,0.184,1.2,700
+Estado civil,solteiro,casado,0.131,1.14,8149
+Campanha anterior,não comprou,não foi contatado,0.121,1.13,2969
+Profissão,Aposentado,Administrativo,0.113,1.12,1211
+Escolaridade,não informado,superior,0.054,1.06,1215
+Financiamento imobiliário,não,sim,0.042,1.04,13026
+Financiamento imobiliário,não informado,sim,0.021,1.02,698
+Empréstimo pessoal,não informado,não,0.021,1.02,698
+Escolaridade,fundamental 6 anos,superior,-0.018,0.98,1608
+Profissão,Empregada doméstica,Administrativo,-0.057,0.94,756
+Profissão,Autônomo,Administrativo,-0.058,0.94,997
+Profissão,Não informado,Administrativo,-0.067,0.93,245
+Estado civil,divorciado ou viúvo,casado,-0.073,0.93,3245
+Escolaridade,curso técnico,superior,-0.101,0.9,3681
+Empréstimo pessoal,sim,não,-0.115,0.89,4423
+Idade,45 a 54,25 a 34,-0.119,0.89,6064
+Profissão,Gestão,Administrativo,-0.134,0.87,2091
+Escolaridade,ensino médio,superior,-0.159,0.85,6664
+Idade,35 a 44,25 a 34,-0.179,0.84,9465
+Profissão,Técnico,Administrativo,-0.2,0.82,4710
+Crédito em atraso,sim,não,-0.227,0.8,2
+Escolaridade,fundamental 4 anos,superior,-0.243,0.78,2868
+Escolaridade,fundamental 9 anos,superior,-0.265,0.77,4180
+Profissão,Operário,Administrativo,-0.268,0.77,6426
+Profissão,Empresário,Administrativo,-0.28,0.76,994
+Profissão,Serviços,Administrativo,-0.281,0.76,2761
+Crédito em atraso,não informado,não,-0.689,0.5,6004
+Canal,telefone fixo,celular,-0.788,0.45,10486

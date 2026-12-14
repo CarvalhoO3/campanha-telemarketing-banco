@@ -1,0 +1,241 @@
+﻿grupo,segmento,faixa,clientes,vendas,ligacoes
+Campanha anterior,Comprou na anterior,1,21,14,39
+Campanha anterior,Comprou na anterior,2,21,18,32
+Campanha anterior,Comprou na anterior,3,21,13,40
+Campanha anterior,Comprou na anterior,4,20,17,44
+Campanha anterior,Comprou na anterior,5,20,14,45
+Campanha anterior,Comprou na anterior,6,20,12,37
+Campanha anterior,Comprou na anterior,7,20,13,27
+Campanha anterior,Comprou na anterior,8,20,15,32
+Campanha anterior,Comprou na anterior,9,20,13,42
+Campanha anterior,Comprou na anterior,10,20,9,44
+Campanha anterior,Comprou na anterior,11,20,8,29
+Campanha anterior,Comprou na anterior,12,20,15,47
+Campanha anterior,Comprou na anterior,13,20,13,30
+Campanha anterior,Comprou na anterior,14,20,11,41
+Campanha anterior,Comprou na anterior,15,20,16,34
+Campanha anterior,Comprou na anterior,16,20,16,31
+Campanha anterior,Comprou na anterior,17,20,12,28
+Campanha anterior,Comprou na anterior,18,20,14,35
+Campanha anterior,Comprou na anterior,19,20,10,32
+Campanha anterior,Comprou na anterior,20,20,10,47
+Campanha anterior,Não comprou na anterior,1,65,23,113
+Campanha anterior,Não comprou na anterior,2,65,14,108
+Campanha anterior,Não comprou na anterior,3,65,17,96
+Campanha anterior,Não comprou na anterior,4,64,16,154
+Campanha anterior,Não comprou na anterior,5,64,20,119
+Campanha anterior,Não comprou na anterior,6,64,13,121
+Campanha anterior,Não comprou na anterior,7,64,7,118
+Campanha anterior,Não comprou na anterior,8,64,6,113
+Campanha anterior,Não comprou na anterior,9,64,11,121
+Campanha anterior,Não comprou na anterior,10,64,12,110
+Campanha anterior,Não comprou na anterior,11,64,9,135
+Campanha anterior,Não comprou na anterior,12,64,5,111
+Campanha anterior,Não comprou na anterior,13,64,14,124
+Campanha anterior,Não comprou na anterior,14,64,8,114
+Campanha anterior,Não comprou na anterior,15,64,8,123
+Campanha anterior,Não comprou na anterior,16,64,3,133
+Campanha anterior,Não comprou na anterior,17,64,3,117
+Campanha anterior,Não comprou na anterior,18,64,6,127
+Campanha anterior,Não comprou na anterior,19,64,5,159
+Campanha anterior,Não comprou na anterior,20,64,4,134
+Campanha anterior,Primeira campanha,1,534,140,1234
+Campanha anterior,Primeira campanha,2,534,78,1426
+Campanha anterior,Primeira campanha,3,534,75,1246
+Campanha anterior,Primeira campanha,4,534,61,1418
+Campanha anterior,Primeira campanha,5,534,53,1426
+Campanha anterior,Primeira campanha,6,534,58,1267
+Campanha anterior,Primeira campanha,7,534,48,1323
+Campanha anterior,Primeira campanha,8,534,50,1398
+Campanha anterior,Primeira campanha,9,534,58,1365
+Campanha anterior,Primeira campanha,10,534,43,1388
+Campanha anterior,Primeira campanha,11,533,40,1358
+Campanha anterior,Primeira campanha,12,533,33,1643
+Campanha anterior,Primeira campanha,13,533,24,1577
+Campanha anterior,Primeira campanha,14,533,26,1414
+Campanha anterior,Primeira campanha,15,533,29,1470
+Campanha anterior,Primeira campanha,16,533,26,1575
+Campanha anterior,Primeira campanha,17,533,26,1382
+Campanha anterior,Primeira campanha,18,533,19,1504
+Campanha anterior,Primeira campanha,19,533,18,1600
+Campanha anterior,Primeira campanha,20,533,20,1414
+Canal,Celular,1,390,251,697
+Canal,Celular,2,390,128,729
+Canal,Celular,3,390,69,991
+Canal,Celular,4,390,76,948
+Canal,Celular,5,390,57,913
+Canal,Celular,6,390,49,884
+Canal,Celular,7,390,41,958
+Canal,Celular,8,390,52,1034
+Canal,Celular,9,390,49,1018
+Canal,Celular,10,390,32,839
+Canal,Celular,11,390,51,937
+Canal,Celular,12,390,37,897
+Canal,Celular,13,390,35,938
+Canal,Celular,14,390,39,1015
+Canal,Celular,15,390,39,998
+Canal,Celular,16,390,42,934
+Canal,Celular,17,390,25,956
+Canal,Celular,18,390,32,1016
+Canal,Celular,19,389,23,991
+Canal,Celular,20,389,27,954
+Canal,Telefone fixo,1,228,47,565
+Canal,Telefone fixo,2,228,14,654
+Canal,Telefone fixo,3,228,15,635
+Canal,Telefone fixo,4,228,14,699
+Canal,Telefone fixo,5,228,9,763
+Canal,Telefone fixo,6,228,10,687
+Canal,Telefone fixo,7,228,8,613
+Canal,Telefone fixo,8,228,12,615
+Canal,Telefone fixo,9,228,9,604
+Canal,Telefone fixo,10,228,12,681
+Canal,Telefone fixo,11,228,10,648
+Canal,Telefone fixo,12,228,11,646
+Canal,Telefone fixo,13,228,9,636
+Canal,Telefone fixo,14,228,8,622
+Canal,Telefone fixo,15,228,10,678
+Canal,Telefone fixo,16,228,5,659
+Canal,Telefone fixo,17,228,10,679
+Canal,Telefone fixo,18,228,8,723
+Canal,Telefone fixo,19,227,10,557
+Canal,Telefone fixo,20,227,7,603
+Faixa de idade,25 a 34,1,204,96,374
+Faixa de idade,25 a 34,2,204,34,445
+Faixa de idade,25 a 34,3,204,45,492
+Faixa de idade,25 a 34,4,204,29,516
+Faixa de idade,25 a 34,5,204,34,454
+Faixa de idade,25 a 34,6,204,21,469
+Faixa de idade,25 a 34,7,204,21,504
+Faixa de idade,25 a 34,8,204,29,528
+Faixa de idade,25 a 34,9,204,21,501
+Faixa de idade,25 a 34,10,204,24,482
+Faixa de idade,25 a 34,11,204,14,480
+Faixa de idade,25 a 34,12,204,20,485
+Faixa de idade,25 a 34,13,204,15,547
+Faixa de idade,25 a 34,14,204,17,537
+Faixa de idade,25 a 34,15,203,11,605
+Faixa de idade,25 a 34,16,203,9,575
+Faixa de idade,25 a 34,17,203,10,495
+Faixa de idade,25 a 34,18,203,14,555
+Faixa de idade,25 a 34,19,203,10,611
+Faixa de idade,25 a 34,20,203,9,596
+Faixa de idade,35 a 44,1,202,70,396
+Faixa de idade,35 a 44,2,202,22,522
+Faixa de idade,35 a 44,3,202,28,514
+Faixa de idade,35 a 44,4,202,20,442
+Faixa de idade,35 a 44,5,202,23,472
+Faixa de idade,35 a 44,6,202,21,485
+Faixa de idade,35 a 44,7,202,18,539
+Faixa de idade,35 a 44,8,202,27,420
+Faixa de idade,35 a 44,9,202,16,482
+Faixa de idade,35 a 44,10,202,16,483
+Faixa de idade,35 a 44,11,202,15,562
+Faixa de idade,35 a 44,12,202,16,627
+Faixa de idade,35 a 44,13,202,7,573
+Faixa de idade,35 a 44,14,202,5,532
+Faixa de idade,35 a 44,15,202,12,610
+Faixa de idade,35 a 44,16,201,11,544
+Faixa de idade,35 a 44,17,201,8,503
+Faixa de idade,35 a 44,18,201,4,582
+Faixa de idade,35 a 44,19,201,7,596
+Faixa de idade,35 a 44,20,201,5,520
+Faixa de idade,45 a 54,1,132,55,281
+Faixa de idade,45 a 54,2,132,17,306
+Faixa de idade,45 a 54,3,132,14,353
+Faixa de idade,45 a 54,4,132,10,286
+Faixa de idade,45 a 54,5,132,17,295
+Faixa de idade,45 a 54,6,132,11,358
+Faixa de idade,45 a 54,7,132,16,375
+Faixa de idade,45 a 54,8,132,12,323
+Faixa de idade,45 a 54,9,132,11,332
+Faixa de idade,45 a 54,10,132,8,394
+Faixa de idade,45 a 54,11,132,9,385
+Faixa de idade,45 a 54,12,132,3,345
+Faixa de idade,45 a 54,13,132,9,307
+Faixa de idade,45 a 54,14,132,7,385
+Faixa de idade,45 a 54,15,132,9,351
+Faixa de idade,45 a 54,16,132,8,324
+Faixa de idade,45 a 54,17,132,2,427
+Faixa de idade,45 a 54,18,132,3,371
+Faixa de idade,45 a 54,19,132,4,384
+Faixa de idade,45 a 54,20,132,7,347
+Faixa de idade,55 a 64,1,54,31,91
+Faixa de idade,55 a 64,2,54,12,108
+Faixa de idade,55 a 64,3,54,11,139
+Faixa de idade,55 a 64,4,54,12,131
+Faixa de idade,55 a 64,5,54,8,186
+Faixa de idade,55 a 64,6,54,9,153
+Faixa de idade,55 a 64,7,54,4,122
+Faixa de idade,55 a 64,8,53,7,129
+Faixa de idade,55 a 64,9,53,5,133
+Faixa de idade,55 a 64,10,53,8,138
+Faixa de idade,55 a 64,11,53,5,174
+Faixa de idade,55 a 64,12,53,4,150
+Faixa de idade,55 a 64,13,53,3,133
+Faixa de idade,55 a 64,14,53,3,154
+Faixa de idade,55 a 64,15,53,2,131
+Faixa de idade,55 a 64,16,53,2,181
+Faixa de idade,55 a 64,17,53,2,168
+Faixa de idade,55 a 64,18,53,2,164
+Faixa de idade,55 a 64,19,53,4,150
+Faixa de idade,55 a 64,20,53,3,129
+Faixa de idade,65 ou mais,1,10,6,16
+Faixa de idade,65 ou mais,2,10,8,22
+Faixa de idade,65 ou mais,3,10,8,14
+Faixa de idade,65 ou mais,4,10,7,15
+Faixa de idade,65 ou mais,5,10,9,30
+Faixa de idade,65 ou mais,6,10,3,14
+Faixa de idade,65 ou mais,7,10,2,18
+Faixa de idade,65 ou mais,8,10,5,21
+Faixa de idade,65 ou mais,9,10,4,27
+Faixa de idade,65 ou mais,10,10,4,16
+Faixa de idade,65 ou mais,11,10,5,20
+Faixa de idade,65 ou mais,12,10,5,14
+Faixa de idade,65 ou mais,13,10,3,20
+Faixa de idade,65 ou mais,14,10,6,23
+Faixa de idade,65 ou mais,15,10,4,20
+Faixa de idade,65 ou mais,16,10,5,15
+Faixa de idade,65 ou mais,17,10,6,23
+Faixa de idade,65 ou mais,18,10,3,19
+Faixa de idade,65 ou mais,19,10,4,21
+Faixa de idade,65 ou mais,20,9,2,18
+Faixa de idade,até 24,1,18,13,35
+Faixa de idade,até 24,2,17,10,29
+Faixa de idade,até 24,3,17,4,29
+Faixa de idade,até 24,4,17,9,28
+Faixa de idade,até 24,5,17,7,26
+Faixa de idade,até 24,6,17,6,28
+Faixa de idade,até 24,7,17,9,34
+Faixa de idade,até 24,8,17,4,34
+Faixa de idade,até 24,9,17,3,48
+Faixa de idade,até 24,10,17,3,61
+Faixa de idade,até 24,11,17,2,45
+Faixa de idade,até 24,12,17,2,41
+Faixa de idade,até 24,13,17,5,32
+Faixa de idade,até 24,14,17,4,58
+Faixa de idade,até 24,15,17,5,30
+Faixa de idade,até 24,16,17,1,34
+Faixa de idade,até 24,17,17,1,48
+Faixa de idade,até 24,18,17,1,54
+Faixa de idade,até 24,19,17,1,43
+Faixa de idade,até 24,20,17,0,43
+Todos,Todos os clientes,1,618,347,1130
+Todos,Todos os clientes,2,618,131,1450
+Todos,Todos os clientes,3,618,104,1524
+Todos,Todos os clientes,4,618,83,1375
+Todos,Todos os clientes,5,618,74,1551
+Todos,Todos os clientes,6,618,68,1594
+Todos,Todos os clientes,7,618,73,1378
+Todos,Todos os clientes,8,618,65,1482
+Todos,Todos os clientes,9,618,55,1576
+Todos,Todos os clientes,10,618,68,1512
+Todos,Todos os clientes,11,618,44,1591
+Todos,Todos os clientes,12,618,49,1582
+Todos,Todos os clientes,13,618,38,1840
+Todos,Todos os clientes,14,618,30,1793
+Todos,Todos os clientes,15,618,29,1620
+Todos,Todos os clientes,16,618,31,1748
+Todos,Todos os clientes,17,617,33,1705
+Todos,Todos os clientes,18,617,25,1670
+Todos,Todos os clientes,19,617,24,1844
+Todos,Todos os clientes,20,617,21,1649

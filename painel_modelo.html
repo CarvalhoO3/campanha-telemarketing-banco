@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telemarketing de banco: a quem ligar primeiro e quando parar | Luan Carvalho</title>
+<meta name="description" content="Painel com $contatos clientes de uma campanha de telemarketing de um banco português ($periodo): quem compra, quando parar de ligar e um simulador de lista de ligações.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: as duas réguas "ligações feitas x vendas mantidas". */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --marca-texto: #F2C230;
+  --abaixo: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só onde os valores se alinham (nesta fonte a pontuação também fica larga) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 52rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Assinatura: de cada 100 reclamações */
+.cem { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.cem h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1.1rem; }
+.faixa { display: flex; gap: 2px; height: 3.25rem; border-radius: 4px; overflow: hidden; transform-origin: left; animation: crescer 900ms var(--saida) both; }
+.faixa > span { display: block; height: 100%; }
+.p-resolveu { background: var(--marca-texto); }
+.p-nao { background: var(--tinta); }
+.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
+@keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
+.faixa-legenda { display: grid; gap: 0.75rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.faixa-legenda li { display: grid; grid-template-columns: 0.9rem 1fr; gap: 0.6rem; align-items: start; font-size: var(--pequeno); color: var(--grafite); line-height: 1.4; }
+.faixa-legenda i { width: 0.9rem; height: 0.9rem; border-radius: 2px; margin-top: 0.35rem; }
+.faixa-legenda b { display: block; font-size: 1.375rem; color: var(--tinta); letter-spacing: -0.02em; line-height: 1.15; }
+.cem-nota { margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--linha); font-size: var(--pequeno); color: var(--grafite); max-width: none; }
+.cem-nota strong { color: var(--tinta); }
+@media (min-width: 40rem) { .faixa-legenda { grid-template-columns: repeat(3, 1fr); } }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.75rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+select, input[type="search"] {
+  min-height: 44px; width: 100%; padding: 0 0.85rem;
+  font: inherit; font-size: 0.9375rem; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+select:hover, input[type="search"]:hover { border-color: var(--tinta); }
+
+/* Barras horizontais em HTML: crescem do zero e mudam de tamanho ao trocar a medida */
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.barra {
+  display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 0.15rem 0.75rem; align-items: center;
+  width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left;
+  transition: background-color var(--rapido);
+}
+button.barra { cursor: pointer; }
+.barra:hover, .barra.ativa { background: var(--papel-2); }
+.barra.ativa .barra-nome { font-weight: 700; }
+.barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
+.barra-trilho { position: relative; height: 0.85rem; }
+.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--cobalto); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia.abaixo { background: var(--abaixo); }
+.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-media { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
+.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (min-width: 40rem) {
+  .barras.largas .barra { grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) 4.5rem; }
+  .barras.largas .barra-nome { grid-column: auto; text-align: right; }
+}
+.legenda-media { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda-media span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda-media i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda-media i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
+
+/* Colunas verticais (dias de resposta, meses) */
+.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: 15rem; margin: 0; padding: 1.5rem 0 0; list-style: none; border-bottom: 1px solid var(--linha-forte); }
+.coluna { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 3px 3px 0 0; }
+.coluna:hover .coluna-cheia, .coluna:focus-visible .coluna-cheia { filter: brightness(1.2); }
+.coluna-cheia { width: 100%; height: 100%; background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; transition: transform 520ms var(--saida); }
+.coluna-cheia.fora { background: var(--abaixo); }
+.coluna-valor { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.6875rem; font-weight: 700; white-space: nowrap; }
+.coluna-valor.esconde-celular { display: none; }
+@media (min-width: 40rem) { .coluna-valor.esconde-celular { display: block; } }
+.eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0.35rem 0 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--grafite); text-align: center; line-height: 1.2; white-space: pre-line; }
+.eixo-titulo { margin: 0.5rem 0 0; font-size: var(--mini); color: var(--grafite); text-align: center; max-width: none; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Comparador */
+.comparar-controles { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .comparar-controles { grid-template-columns: 2fr 1fr; align-items: end; } }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.cartoes li { padding: 0.85rem 0.9rem; background: var(--papel); border-radius: 4px; }
+@media (min-width: 75rem) { .cartoes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 30rem) { .cartoes { grid-template-columns: 1fr 1fr; } .cartoes li:first-child { grid-column: 1 / -1; } }
+.c-rotulo { display: block; font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
+.c-valor { display: block; font-size: 1.5rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; margin: 0.2rem 0; }
+.c-geral { display: block; font-size: 0.75rem; color: var(--grafite); line-height: 1.4; }
+.sinal { font-weight: 700; color: var(--tinta); }
+.ranking { font-size: var(--pequeno); color: var(--grafite); margin: 0 0 1rem; max-width: none; }
+.ranking strong { color: var(--tinta); }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 34rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+td.nome { min-width: 9rem; }
+td.mini-barra { min-width: 6.5rem; font-weight: 650; }
+.trilho { position: relative; display: block; height: 0.5rem; margin-top: 0.3rem; background: var(--papel-2); border-radius: 2px; }
+.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--cobalto); }
+.trilho > span.abaixo { background: var(--abaixo); }
+.trilho > i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tinta); }
+.vazio { padding: 1.5rem 0.75rem; text-align: center; color: var(--grafite); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .comparar-controles, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+
+/* Assinatura deste painel: duas réguas, ligações feitas x vendas mantidas */
+.reguas { display: grid; gap: 1.1rem; margin: 0; }
+.regua { display: grid; gap: 0.35rem; }
+.regua-rotulo { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--pequeno); color: var(--grafite); }
+.regua-rotulo b { font-size: 1.375rem; color: var(--tinta); letter-spacing: -0.02em; line-height: 1.1; }
+.regua-trilho { position: relative; height: 2.25rem; border-radius: 4px; overflow: hidden; background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
+.regua-cheia { position: absolute; inset: 0 auto 0 0; transform-origin: left; animation: crescer 900ms var(--saida) both; }
+.regua-cheia.ligacoes { background: var(--tinta); }
+.regua-cheia.vendas { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); animation-delay: 150ms; }
+
+/* Simulador */
+.sim-controles { display: grid; gap: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .sim-controles { grid-template-columns: 1fr 1.4fr; align-items: end; } }
+.faixa-campo { display: grid; gap: 0.35rem; }
+.faixa-campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.faixa-campo output { font-size: 1.5rem; font-weight: 750; letter-spacing: -0.03em; color: var(--tinta); margin-left: 0.25rem; }
+input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--cobalto); cursor: pointer; }
+.sim-frase { font-size: 1.0625rem; line-height: 1.5; margin: 0 0 1rem; max-width: none; }
+.sim-frase strong { background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%); }
+.curva { display: block; width: 100%; height: auto; overflow: visible; touch-action: manipulation; }
+.curva text { font-family: var(--fonte); font-size: 13px; fill: var(--grafite); }
+.curva .grade { stroke: var(--linha); stroke-width: 1; }
+.curva .base { stroke: var(--linha-forte); stroke-width: 1; }
+.curva .acaso { stroke: var(--abaixo); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+.curva .linha { stroke: var(--cobalto); stroke-width: 2.5; fill: none; }
+.curva .area { fill: var(--cobalto); opacity: 0.12; }
+.curva .ponto { fill: var(--folha); stroke: var(--cobalto); stroke-width: 2; }
+.curva .alvo { fill: var(--marca-texto); stroke: var(--tinta); stroke-width: 2; transition: transform 300ms var(--saida); }
+.curva .guia { stroke: var(--tinta); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.curva .toque { fill: transparent; cursor: pointer; }
+.linha-guia { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--tinta); pointer-events: none; }
+.linha-guia span { position: absolute; right: 0; top: -1.35rem; font-size: 0.6875rem; color: var(--tinta); background: var(--folha); padding: 0 0.25rem; }
+.colunas-caixa { position: relative; }
+.aviso { margin: 1rem 0 0; padding: 0.75rem 0.9rem; border-left: 3px solid var(--marca-texto); background: var(--papel); font-size: var(--mini); color: var(--grafite); max-width: none; }
+.aviso strong { color: var(--tinta); }
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#parar">Quando parar</a></li>
+      <li class="nav-secao"><a href="#quem">Quem compra</a></li>
+      <li class="nav-secao"><a href="#simulador">Simulador</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/campanha-telemarketing-banco">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Análise de dados · Bank Marketing (UCI) · banco português · $periodo</p>
+    <h1 id="titulo">A quem o banco deve ligar primeiro, e quando parar de insistir</h1>
+    <p class="lide">Analisei $contatos clientes contatados por telefone para comprar um depósito a prazo. Com uma pontuação simples, ligar só para os 30% com mais chance <span class="grifo">mantém $top30_vendas% das vendas com $top30_ligacoes% das ligações</span>.</p>
+
+    <div class="cem" role="group" aria-labelledby="cem-titulo">
+      <h2 id="cem-titulo">Ligando só para os 30% de clientes com mais chance</h2>
+      <div class="reguas">
+        <div class="regua">
+          <div class="regua-rotulo"><span>Ligações feitas, do total</span><b>$top30_ligacoes%</b></div>
+          <div class="regua-trilho" aria-hidden="true"><span class="regua-cheia ligacoes" style="width: $top30_ligacoes_css%"></span></div>
+        </div>
+        <div class="regua">
+          <div class="regua-rotulo"><span>Vendas mantidas, do total</span><b>$top30_vendas%</b></div>
+          <div class="regua-trilho" aria-hidden="true"><span class="regua-cheia vendas" style="width: $top30_vendas_css%"></span></div>
+        </div>
+      </div>
+      <p class="cem-nota">Medido em <strong>$clientes_teste clientes de teste</strong>, que a pontuação não viu no ajuste. Com os 50% mais prováveis: $top50_ligacoes% das ligações e <strong>$top50_vendas% das vendas</strong>. A parte listrada é o que ficaria de fora.</p>
+    </div>
+
+    <ul class="indicadores" aria-label="Indicadores da campanha">
+      <li><span class="ind-rotulo">Clientes contatados</span><span class="ind-valor">$contatos</span><span class="ind-contexto">$ligacoes ligações, $ligacoes_por_cliente por cliente, de $periodo.</span></li>
+      <li><span class="ind-rotulo">Conversão geral</span><span class="ind-valor">$pct_conversao<small>%</small></span><span class="ind-contexto">$vendas vendas: uma a cada $ligacoes_por_venda ligações.</span></li>
+      <li><span class="ind-rotulo">Celular contra fixo</span><span class="ind-valor">$celular_vezes<small>vezes</small></span><span class="ind-contexto">$celular_pct% de conversão no celular, $fixo_pct% no telefone fixo.</span></li>
+      <li><span class="ind-rotulo">Compraram na campanha anterior</span><span class="ind-valor">$ant_sucesso_pct<small>%</small></span><span class="ind-contexto">compram de novo. Na primeira campanha, $ant_nova_pct%.</span></li>
+      <li><span class="ind-rotulo">Parar depois da ${parar_depois}ª ligação</span><span class="ind-valor">&minus;$corte_pct_ligacoes<small>%</small></span><span class="ind-contexto">das ligações, perdendo no máximo $corte_pct_vendas% das vendas.</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="parar" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">Quando parar de insistir?</h2>
+      <p class="resposta">Depois da <strong>${parar_depois}ª ligação</strong>. A 1ª vende para $lig1_pct% dos clientes; a partir da ${corte_ligacao}ª, cada ligação vende menos da metade disso ($corte_pct% na ${corte_ligacao}ª).</p>
+      <p class="apoio">Parando ali, o banco faria $corte_ligacoes ligações a menos ($corte_pct_ligacoes%) e perderia no máximo $corte_vendas_perdidas vendas ($corte_pct_vendas%). É um teto: parte dessas vendas poderia acontecer numa ligação anterior.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-parar">
+          <legend>Visão do gráfico de ligações</legend>
+          <button type="button" class="chip" data-visao="venda" aria-pressed="true">Chance de vender</button>
+          <button type="button" class="chip" data-visao="economia" aria-pressed="false">Se parar depois dela</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="parar-titulo" aria-live="polite"></p>
+      <div class="colunas-caixa so-com-js" id="caixa-parar">
+        <ul class="colunas" id="graf-parar" aria-label="Resultado por número da ligação"></ul>
+      </div>
+      <ul class="eixo so-com-js" id="eixo-parar" aria-hidden="true"></ul>
+      <p class="eixo-titulo so-com-js">Número da ligação para o mesmo cliente</p>
+      <div class="legenda-media so-com-js" id="parar-legenda"></div>
+      <img class="reserva-img" src="graficos/retorno_por_ligacao.png" alt="Porcentagem que comprou em cada ligação, da 1ª à 15ª" loading="lazy">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver a tabela das 15 primeiras ligações</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela por número da ligação, com rolagem">
+          <table id="tab-parar">
+            <caption class="so-leitor">Resultado de cada ligação e efeito de parar depois dela. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" class="num" data-campo="ligacao"><button type="button">Ligação<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="clientes_que_chegaram"><button type="button">Clientes que chegaram<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="pct_venda_nesta_ligacao"><button type="button">Compraram nela<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="pct_ligacoes_economizadas"><button type="button">Ligações economizadas<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="pct_vendas_perdidas"><button type="button">Vendas perdidas (teto)<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="quem" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s2">Quem compra mais?</h2>
+      <p class="resposta">Quem já comprou antes: <strong>$ant_sucesso_pct%</strong> de conversão, contra $pct_conversao% na média. Depois vêm o celular ($celular_pct%), as pontas da idade ($idade_max_faixa anos: $idade_max_pct%; até 24: $idade_jovem_pct%) e a profissão $prof_1 ($prof_1_pct%).</p>
+      <p class="apoio so-com-js">Troque o recorte. Passe o mouse ou toque numa barra para ver quantos clientes há no grupo: grupo pequeno com taxa alta ajuda pouco no volume.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-quem">
+          <legend>Recorte</legend>
+          <button type="button" class="chip" data-visao="anterior" aria-pressed="true">Campanha anterior</button>
+          <button type="button" class="chip" data-visao="canal" aria-pressed="false">Canal</button>
+          <button type="button" class="chip" data-visao="idade" aria-pressed="false">Idade</button>
+          <button type="button" class="chip" data-visao="profissao" aria-pressed="false">Profissão</button>
+          <button type="button" class="chip" data-visao="mes" aria-pressed="false">Mês</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="quem-titulo" aria-live="polite"></p>
+      <ul class="barras largas" id="graf-quem" aria-describedby="quem-titulo"></ul>
+      <div class="legenda-media so-com-js" id="quem-legenda"></div>
+      <p class="aviso so-com-js" id="aviso-mes" hidden><strong>Cuidado:</strong> o mês se mistura com o ano. A conversão foi de $ano_2008_pct% em 2008 para $ano_2009_pct% em 2009 e $ano_2010_pct% em 2010 (ano estimado pela ordem do arquivo), e os meses com poucos contatos e taxa alta são quase todos de 2009 e 2010.</p>
+      <img class="reserva-img" src="graficos/conversao_por_grupo.png" alt="Conversão por campanha anterior, canal e faixa de idade" loading="lazy">
+      <img class="reserva-img" src="graficos/profissao.png" alt="Conversão por profissão" loading="lazy">
+      <details class="ver-tabela">
+        <summary>A diferença é real ou pode ser acaso? (teste estatístico)</summary>
+        <p class="nota-tabela">Teste z de duas proporções. A hipótese de partida é que as duas taxas são iguais; o p-valor diz a chance de ver uma diferença deste tamanho se isso fosse verdade. O intervalo de 95% mostra entre quanto e quanto a diferença real deve estar. Celular contra fixo: <strong>$t_canal_dif pontos</strong> (de $t_canal_ic_min a $t_canal_ic_max; p-valor $t_canal_p).</p>
+        <div class="tabela-rolagem so-com-js" tabindex="0" role="region" aria-label="Testes estatísticos, com rolagem">
+          <table id="tab-testes">
+            <caption class="so-leitor">Diferença de conversão entre grupos, com intervalo de 95% e p-valor. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" data-campo="comparacao" data-tipo="texto"><button type="button">Comparação<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="pct_a"><button type="button">Grupo A<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="pct_b"><button type="button">Grupo B<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="diferenca_pp"><button type="button">Diferença (pontos)<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="ic95_min_pp"><button type="button">Intervalo de 95%<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="p_valor"><button type="button">p-valor<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="pontuacao" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 3</span>
+      <h2 id="s3">Dá para ordenar a lista antes de ligar?</h2>
+      <p class="resposta">Sim. Os 10% com maior pontuação converteram <strong>$decil1_pct%</strong>, $decil1_lift vezes a média; os 10% com menor, $decil10_pct%.</p>
+      <p class="apoio">A pontuação é uma regressão logística com 9 informações conhecidas antes da ligação. A duração da ligação ficou de fora: ela só existe depois que a ligação acontece, e as ligações que venderam duraram em média $duracao_venda segundos, contra $duracao_sem_venda nas outras. Usá-la seria olhar a resposta antes da hora.</p>
+    </div>
+    <div class="painel">
+      <p class="painel-titulo so-com-js">Conversão em cada décimo da lista, do mais provável (1) ao menos provável (10)<span>$clientes_teste clientes de teste. Passe o mouse ou toque numa coluna.</span></p>
+      <div class="colunas-caixa so-com-js" id="caixa-decis">
+        <ul class="colunas" id="graf-decis" aria-label="Conversão por decil da pontuação"></ul>
+      </div>
+      <ul class="eixo so-com-js" id="eixo-decis" aria-hidden="true"></ul>
+      <p class="eixo-titulo so-com-js">Décimo da lista</p>
+      <div class="legenda-media so-com-js"><span><i style="background: var(--cobalto)"></i>acima da média do teste</span><span><i style="background: var(--abaixo)"></i>abaixo da média</span><span><i class="tracejado"></i>média do teste: $teste_pct%</span></div>
+      <img class="reserva-img" src="graficos/lift_decis.png" alt="Conversão por decil da pontuação" loading="lazy">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver o que pesa na pontuação</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Pesos da pontuação, com rolagem">
+          <table id="tab-pesos">
+            <caption class="so-leitor">Quanto cada informação multiplica a chance de compra, contra o valor de referência. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" data-campo="variavel" data-tipo="texto"><button type="button">Informação<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" data-campo="valor" data-tipo="texto"><button type="button">Valor<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" data-campo="referencia" data-tipo="texto"><button type="button">Comparado com<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="vezes_a_chance"><button type="button">Vezes a chance<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="clientes_no_ajuste"><button type="button">Clientes no ajuste<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota-tabela">"Vezes a chance" acima de 1 aumenta a chance de compra e abaixo de 1 diminui, com as outras informações iguais. Valores com poucos clientes no ajuste são instáveis.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="simulador" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Ferramenta</span>
+      <h2 id="s4">Simule a lista de ligações</h2>
+      <p class="resposta">Escolha quantos clientes chamar, dos mais prováveis para os menos, e veja quantas ligações isso custa e quanto das vendas fica.</p>
+      <p class="apoio">O filtro aplica a mesma pontuação dentro de um grupo só (por exemplo, só celular). Os números vêm dos $clientes_teste clientes de teste, e a conta de ligações usa quantas ligações cada cliente recebeu de fato.</p>
+    </div>
+    <div class="painel">
+      <div class="so-com-js">
+        <div class="sim-controles">
+          <div class="campo">
+            <label for="sim-seg">Segmento</label>
+            <select id="sim-seg"></select>
+          </div>
+          <div class="faixa-campo">
+            <label for="sim-parte">Ligar para os mais prováveis:<output id="sim-saida" for="sim-parte">30%</output></label>
+            <input type="range" id="sim-parte" min="5" max="100" step="5" value="30" aria-describedby="sim-frase">
+          </div>
+        </div>
+        <p class="sim-frase" id="sim-frase" aria-live="polite"></p>
+        <ul class="cartoes" id="sim-cartoes"></ul>
+        <p class="painel-titulo">Vendas mantidas (eixo vertical) conforme a lista cresce<span>Linha azul: lista ordenada pela pontuação. Tracejado: lista sem ordem. Toque num ponto para escolher.</span></p>
+        <svg class="curva" id="sim-curva" viewBox="0 0 640 340" role="img" aria-labelledby="sim-curva-titulo"><title id="sim-curva-titulo">Curva de vendas mantidas por parte da lista chamada</title></svg>
+      </div>
+      <img class="reserva-img" src="graficos/ganho_pontuacao.png" alt="Vendas capturadas por parte da lista chamada, com a lista ordenada pela pontuação" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s5">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados pelas consultas SQL e pela pontuação que o analise.py roda.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd>Base <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing">Bank Marketing</a> do UCI Machine Learning Repository (arquivo bank-additional-full.csv). Artigo: Moro, Cortez e Rita (2014), "A data-driven approach to predict the success of bank telemarketing", Decision Support Systems, <a href="https://doi.org/10.1016/j.dss.2014.03.001">doi:10.1016/j.dss.2014.03.001</a>.</dd></div>
+        <div><dt>Licença</dt><dd>Creative Commons Atribuição 4.0 (CC BY 4.0), conforme a <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing">página do conjunto na UCI</a>.</dd></div>
+        <div><dt>Período</dt><dd>Campanhas de um banco português de $periodo: $contatos clientes e $ligacoes ligações. A base não traz o ano; ele foi estimado pela ordem do arquivo, que vem em ordem de data.</dd></div>
+        <div><dt>Pontuação</dt><dd>Regressão logística feita com numpy, com idade (em faixas), profissão, estado civil, escolaridade, crédito em atraso, financiamento imobiliário, empréstimo pessoal, canal e resultado da campanha anterior. Ajustada em $clientes_ajuste clientes sorteados e medida em outros $clientes_teste (AUC $auc). Numa conferência mais dura, com ajuste no começo da campanha e teste no fim, os 30% mais prováveis concentraram $tempo_top30% das vendas.</dd></div>
+        <div><dt>Fora da conta</dt><dd>A duração da ligação (só se sabe depois de ligar e quase entrega a resposta), o número de ligações (conta até a ligação que vendeu), o mês, o dia e os indicadores econômicos (dizem quando se ligou e são iguais para todos os clientes do mesmo dia).</dd></div>
+        <div><dt>Cuidados</dt><dd>A conversão mudou muito no tempo ($ano_2008_pct% em 2008, $ano_2010_pct% em 2010), então o mês sozinho engana. "Vendas perdidas" ao parar de ligar é um teto. Os números mostram associação, não causa, e descrevem esta base histórica.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/campanha-telemarketing-banco">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: Bank Marketing, UCI Machine Learning Repository (Moro, Rita e Cortez, 2014), licença CC BY 4.0. Análise de dados históricos.</p>
+    <p>Luan Carvalho · SQL (SQLite) · Python (pandas, numpy, matplotlib)</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">$dados_json</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var G = D.geral;
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- formatação ----------
+  function num(v, casas) {
+    if (v === null || v === undefined) return "sem dado";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  }
+  function pct(v, casas) { return v === null || v === undefined ? "sem dado" : num(v, casas === undefined ? 1 : casas) + "%"; }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+  var SVG = "http://www.w3.org/2000/svg";
+  function svg(tag, atributos) { var e = document.createElementNS(SVG, tag); for (var k in atributos) e.setAttribute(k, atributos[k]); return e; }
+
+  // ---------- dica flutuante (mouse, toque e teclado) ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(alvo, linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    if (x === undefined) { var r = alvo.getBoundingClientRect(); x = r.left + Math.min(r.width / 2, 160); y = r.top; }
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  function ligarDica(alvo, linhas) {
+    alvo.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrarDica(alvo, linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(alvo, linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerleave", esconderDica);
+    alvo.addEventListener("focus", function () { if (alvo.matches(":focus-visible")) mostrarDica(alvo, linhas); });
+    alvo.addEventListener("blur", esconderDica);
+  }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  // crescer do zero na primeira pintura (com "reduzir movimento", aparece pronto)
+  function crescer(barras, eixo) {
+    if (calmo) return;
+    barras.forEach(function (b) { b.dataset.final = b.style.transform; b.style.transform = eixo === "y" ? "scaleY(0)" : "scaleX(0)"; });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      barras.forEach(function (b, i) { b.style.transitionDelay = Math.min(i * 18, 360) + "ms"; b.style.transform = b.dataset.final; });
+      setTimeout(function () { barras.forEach(function (b) { b.style.transitionDelay = ""; }); }, 900);
+    }); });
+  }
+
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.visao);
+      });
+    });
+  }
+
+  function legenda(alvo, partes) {
+    alvo.textContent = "";
+    partes.forEach(function (p) {
+      var s = el("span"); var i = el("i", p.classe || "");
+      if (p.cor) i.style.background = p.cor;
+      s.appendChild(i); s.appendChild(document.createTextNode(p.texto)); alvo.appendChild(s);
+    });
+  }
+
+  // ---------- barras horizontais ----------
+  function desenharBarras(lista, itens, max, media, chave) {
+    var primeira = lista.dataset.chave !== chave;
+    lista.dataset.chave = chave;
+    lista.textContent = "";
+    var cheias = [];
+    itens.forEach(function (it) {
+      var li = el("li");
+      var linha = el("div", "barra"); linha.tabIndex = 0;
+      linha.appendChild(el("span", "barra-nome", it.nome));
+      var trilho = el("span", "barra-trilho");
+      var cheia = el("span", "barra-cheia" + (it.abaixo ? " abaixo" : ""));
+      cheia.style.transform = "scaleX(" + Math.max(it.valor / max, 0.004) + ")";
+      trilho.appendChild(cheia);
+      if (media !== null) { var m = el("span", "barra-media"); m.style.left = (100 * media / max) + "%"; trilho.appendChild(m); }
+      linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", it.rotulo));
+      linha.appendChild(el("span", "so-leitor", ". " + it.dica.slice(1).join(". ")));
+      ligarDica(linha, it.dica);
+      li.appendChild(linha); lista.appendChild(li); cheias.push(cheia);
+    });
+    if (primeira) crescer(cheias, "x");
+  }
+
+  // ---------- colunas ----------
+  function desenharColunas(lista, eixo, itens) {
+    lista.textContent = ""; eixo.textContent = "";
+    var max = Math.max.apply(null, itens.map(function (t) { return t.valor; }));
+    var cheias = [];
+    itens.forEach(function (t) {
+      var li = el("li", "coluna"); li.tabIndex = 0;
+      var c = el("span", "coluna-cheia" + (t.fora ? " fora" : ""));
+      c.style.transform = "scaleY(" + (t.valor / max) + ")";
+      var v = el("span", "coluna-valor" + (t.escondeCelular ? " esconde-celular" : ""), t.rotulo);
+      v.style.bottom = "calc(" + (100 * t.valor / max) + "% + 4px)";
+      c.setAttribute("aria-hidden", "true"); v.setAttribute("aria-hidden", "true");
+      li.appendChild(c); li.appendChild(v);
+      li.appendChild(el("span", "so-leitor", t.dica.join(". ")));
+      ligarDica(li, t.dica);
+      lista.appendChild(li); cheias.push(c);
+      eixo.appendChild(el("li", null, t.eixo));
+    });
+    crescer(cheias, "y");
+    return max;
+  }
+  // linha tracejada de referência por cima das colunas
+  function linhaGuia(caixa, valor, max, texto) {
+    var velha = caixa.querySelector(".linha-guia"); if (velha) velha.remove();
+    if (valor === null) return;
+    var ul = caixa.querySelector(".colunas");
+    var util = ul.clientHeight - parseFloat(getComputedStyle(ul).paddingTop);
+    var g = el("div", "linha-guia"); g.setAttribute("aria-hidden", "true");
+    g.style.bottom = (util * valor / max) + "px";
+    g.appendChild(el("span", null, texto));
+    caixa.appendChild(g);
+  }
+
+  // ---------- 1. quando parar ----------
+  var R = D.retorno, P = G.parar_depois;
+  var caixaParar = document.getElementById("caixa-parar");
+  var maxParar, guiaParar;
+  function desenharParar(visao) {
+    var venda = visao === "venda";
+    document.getElementById("parar-titulo").textContent = venda
+      ? "Parte dos clientes que comprou em cada ligação, entre os que chegaram nela (%)"
+      : "Ligações economizadas se o banco parar depois de cada ligação (% do total)";
+    maxParar = desenharColunas(document.getElementById("graf-parar"), document.getElementById("eixo-parar"), R.map(function (r) {
+      var v = venda ? r.pct_venda_nesta_ligacao : r.pct_ligacoes_economizadas;
+      return {
+        valor: v, rotulo: num(v, 1), fora: r.ligacao > P, escondeCelular: r.ligacao > 8, eixo: String(r.ligacao),
+        dica: [r.ligacao + "ª ligação",
+               num(r.clientes_que_chegaram) + " clientes chegaram nela; " + pct(r.pct_venda_nesta_ligacao, 2) + " compraram",
+               "Parando depois dela: " + pct(r.pct_ligacoes_economizadas) + " menos ligações (" + num(r.ligacoes_economizadas_se_parar) + ")",
+               "Vendas perdidas, no máximo: " + pct(r.pct_vendas_perdidas) + " (" + num(r.vendas_perdidas_se_parar) + ")"]
+      };
+    }));
+    guiaParar = venda ? R[0].pct_venda_nesta_ligacao / 2 : null;
+    linhaGuia(caixaParar, guiaParar, maxParar, "metade da 1ª ligação");
+    legenda(document.getElementById("parar-legenda"), [
+      { cor: "var(--cobalto)", texto: "até a " + P + "ª ligação" },
+      { cor: "var(--abaixo)", texto: "da " + (P + 1) + "ª em diante, menos da metade da 1ª" }
+    ].concat(venda ? [{ classe: "tracejado", texto: "metade da 1ª: " + pct(R[0].pct_venda_nesta_ligacao / 2, 2) }] : []));
+  }
+  alternar(document.getElementById("visao-parar"), desenharParar);
+
+  // ---------- 2. quem compra ----------
+  var TITULOS = {
+    anterior: "Conversão por resultado da campanha anterior",
+    canal: "Conversão por canal da ligação",
+    idade: "Conversão por faixa de idade",
+    profissao: "Conversão por profissão",
+    mes: "Conversão por mês da ligação (meses de anos diferentes somados)"
+  };
+  function desenharQuem(visao) {
+    var dados = D.grupos[visao].slice();
+    if (visao === "profissao" || visao === "anterior" || visao === "canal") dados.sort(function (a, b) { return b.pct_conversao - a.pct_conversao; });
+    var max = Math.max.apply(null, dados.map(function (d) { return d.pct_conversao; })) * 1.08;
+    document.getElementById("quem-titulo").textContent = TITULOS[visao];
+    document.getElementById("aviso-mes").hidden = visao !== "mes";
+    desenharBarras(document.getElementById("graf-quem"), dados.map(function (d) {
+      var extra = d.pct_dos_contatos !== undefined ? " (" + pct(d.pct_dos_contatos) + " do total)" : "";
+      var linhas = [visao === "idade" ? d.nome + " anos" : d.nome, num(d.contatos) + " clientes contatados" + extra, num(d.vendas) + " vendas: " + pct(d.pct_conversao, 2)];
+      if (d.pct_em_2008 !== undefined) linhas.push(pct(d.pct_em_2008) + " dos contatos deste mês foram em 2008");
+      if (d.pct_das_vendas !== undefined) linhas.push(pct(d.pct_das_vendas) + " de todas as vendas");
+      return { nome: visao === "idade" ? d.nome + " anos" : d.nome, valor: d.pct_conversao, rotulo: pct(d.pct_conversao), abaixo: d.pct_conversao < G.conversao, dica: linhas };
+    }), max, G.conversao, visao);
+    legenda(document.getElementById("quem-legenda"), [
+      { cor: "var(--cobalto)", texto: "acima da média" },
+      { cor: "var(--abaixo)", texto: "abaixo da média" },
+      { classe: "tracejado", texto: "média geral: " + pct(G.conversao, 2) }
+    ]);
+  }
+  alternar(document.getElementById("visao-quem"), desenharQuem);
+
+  // ---------- 3. decis ----------
+  var totV = 0, totC = 0;
+  D.decis.forEach(function (d) { totV += d.vendas; totC += d.clientes; });
+  var mediaTeste = 100 * totV / totC;
+  var caixaDecis = document.getElementById("caixa-decis");
+  var maxDecis = desenharColunas(document.getElementById("graf-decis"), document.getElementById("eixo-decis"), D.decis.map(function (d) {
+    return {
+      valor: d.pct_conversao, rotulo: num(d.pct_conversao, 1), fora: d.pct_conversao < mediaTeste, eixo: d.decil + "º",
+      dica: [d.decil + "º décimo da lista", num(d.clientes) + " clientes, " + num(d.vendas) + " vendas: " + pct(d.pct_conversao, 2),
+             num(d.lift, 2) + " vezes a média do teste",
+             "Até aqui: " + pct(d.pct_clientes_acum) + " dos clientes, " + pct(d.pct_vendas_acum) + " das vendas"]
+    };
+  }));
+
+  // ---------- tabelas ordenáveis ----------
+  function marcarOrdem(tabela, estado) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      var ativo = th.dataset.campo === estado.campo;
+      if (ativo) th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+      th.querySelector(".seta").textContent = ativo ? (estado.asc ? "▲" : "▼") : "";
+    });
+  }
+  function ordenar(lista, estado) {
+    var c = estado.campo, s = estado.asc ? 1 : -1;
+    return lista.slice().sort(function (a, b) {
+      var x = a[c], y = b[c];
+      return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * s;
+    });
+  }
+  function tabela(id, linhas, estado, colunas) {
+    var t = document.getElementById(id);
+    function desenhar() {
+      var corpo = t.tBodies[0]; corpo.textContent = "";
+      ordenar(linhas, estado).forEach(function (l) {
+        var tr = el("tr");
+        colunas.forEach(function (c) { tr.appendChild(el("td", c[0], c[1](l))); });
+        corpo.appendChild(tr);
+      });
+      marcarOrdem(t, estado);
+    }
+    t.querySelectorAll("th[data-campo]").forEach(function (th) {
+      th.querySelector("button").addEventListener("click", function () {
+        var campo = th.dataset.campo;
+        if (estado.campo === campo) estado.asc = !estado.asc;
+        else { estado.campo = campo; estado.asc = th.dataset.tipo === "texto"; }
+        desenhar();
+      });
+    });
+    desenhar();
+  }
+  tabela("tab-parar", R, { campo: "ligacao", asc: true }, [
+    ["num", function (r) { return r.ligacao + "ª"; }],
+    ["num", function (r) { return num(r.clientes_que_chegaram); }],
+    ["num", function (r) { return pct(r.pct_venda_nesta_ligacao, 2); }],
+    ["num", function (r) { return pct(r.pct_ligacoes_economizadas) + " (" + num(r.ligacoes_economizadas_se_parar) + ")"; }],
+    ["num", function (r) { return pct(r.pct_vendas_perdidas) + " (" + num(r.vendas_perdidas_se_parar) + ")"; }]
+  ]);
+  tabela("tab-testes", D.testes, { campo: "diferenca_pp", asc: false }, [
+    ["nome", function (x) { return x.comparacao; }],
+    ["num", function (x) { return x.grupo_a + ": " + pct(x.pct_a, 2); }],
+    ["num", function (x) { return x.grupo_b + ": " + pct(x.pct_b, 2); }],
+    ["num", function (x) { return num(x.diferenca_pp, 2); }],
+    ["num", function (x) { return num(x.ic95_min_pp, 2) + " a " + num(x.ic95_max_pp, 2); }],
+    ["num", function (x) { return x.p_valor < 0.001 ? "< 0,001" : num(x.p_valor, 3); }]
+  ]);
+  tabela("tab-pesos", D.pesos, { campo: "vezes_a_chance", asc: false }, [
+    ["nome", function (p) { return p.variavel; }],
+    ["", function (p) { return p.valor; }],
+    ["", function (p) { return p.referencia; }],
+    ["num", function (p) { return num(p.vezes_a_chance, 2); }],
+    ["num", function (p) { return num(p.clientes_no_ajuste); }]
+  ]);
+
+  // ---------- simulador ----------
+  var segs = {};
+  D.simulador.forEach(function (f) {
+    var k = f.grupo + "|" + f.segmento;
+    (segs[k] = segs[k] || { grupo: f.grupo, nome: f.segmento, faixas: [] }).faixas.push(f);
+  });
+  Object.keys(segs).forEach(function (k) { segs[k].faixas.sort(function (a, b) { return a.faixa - b.faixa; }); });
+  var selSeg = document.getElementById("sim-seg"), parte = document.getElementById("sim-parte");
+  var saida = document.getElementById("sim-saida");
+  var ORDEM_GRUPOS = ["Todos", "Canal", "Campanha anterior", "Faixa de idade"];
+  var ORDEM_IDADE = ["até 24", "25 a 34", "35 a 44", "45 a 54", "55 a 64", "65 ou mais"];
+  function nomeSeg(s) { return s.grupo === "Faixa de idade" ? s.nome + " anos" : s.nome; }
+  ORDEM_GRUPOS.forEach(function (gr) {
+    var lista = Object.keys(segs).map(function (k) { return segs[k]; }).filter(function (s) { return s.grupo === gr; });
+    if (gr === "Faixa de idade") lista.sort(function (a, b) { return ORDEM_IDADE.indexOf(a.nome) - ORDEM_IDADE.indexOf(b.nome); });
+    var alvo = selSeg;
+    if (gr !== "Todos") { alvo = el("optgroup"); alvo.label = gr; selSeg.appendChild(alvo); }
+    lista.forEach(function (s) {
+      var tot = s.faixas.reduce(function (a, f) { return a + f.clientes; }, 0);
+      var o = el("option", null, nomeSeg(s) + " (" + num(tot) + " clientes)");
+      o.value = gr + "|" + s.nome; alvo.appendChild(o);
+    });
+  });
+
+  function acumular(s) {
+    var tc = 0, tv = 0, tl = 0;
+    s.faixas.forEach(function (f) { tc += f.clientes; tv += f.vendas; tl += f.ligacoes; });
+    var c = 0, v = 0, l = 0;
+    var pontos = [{ parte: 0, clientes: 0, vendas: 0, ligacoes: 0, pc: 0, pv: 0, pl: 0 }];
+    s.faixas.forEach(function (f, i) {
+      c += f.clientes; v += f.vendas; l += f.ligacoes;
+      pontos.push({ parte: (i + 1) * 5, clientes: c, vendas: v, ligacoes: l, pc: 100 * c / tc, pv: tv ? 100 * v / tv : 0, pl: 100 * l / tl });
+    });
+    return { pontos: pontos, tc: tc, tv: tv, tl: tl };
+  }
+
+  function cartao(rotulo, valor, contexto) {
+    var li = el("li");
+    li.appendChild(el("span", "c-rotulo", rotulo));
+    li.appendChild(el("span", "c-valor", valor));
+    li.appendChild(el("span", "c-geral", contexto));
+    return li;
+  }
+
+  var curva = document.getElementById("sim-curva");
+  var M = { e: 44, d: 14, t: 14, b: 48 }, W = 640, H = 340;
+  function px(v) { return M.e + (W - M.e - M.d) * v / 100; }
+  function py(v) { return H - M.b - (H - M.t - M.b) * v / 100; }
+  function caminho(pts) { return pts.map(function (p, i) { return (i ? "L" : "M") + px(p.pc).toFixed(1) + " " + py(p.pv).toFixed(1); }).join(" "); }
+  var alvoCurva, guiaV, guiaH, areaCurva, segAtual = null;
+
+  function desenharCurva(a) {
+    while (curva.lastChild && curva.lastChild.nodeName !== "title") curva.removeChild(curva.lastChild);
+    // o desenho usa a largura real da tela, para o texto não encolher no celular
+    W = Math.round(Math.min(720, Math.max(300, curva.getBoundingClientRect().width || 640)));
+    H = W < 480 ? 280 : 340;
+    curva.setAttribute("viewBox", "0 0 " + W + " " + H);
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      curva.appendChild(svg("line", { class: v === 0 ? "base" : "grade", x1: px(0), x2: px(100), y1: py(v), y2: py(v) }));
+      var ty = svg("text", { x: M.e - 8, y: py(v) + 4, "text-anchor": "end" }); ty.textContent = v + "%"; curva.appendChild(ty);
+      var tx = svg("text", { x: px(v), y: H - M.b + 20, "text-anchor": v === 0 ? "start" : v === 100 ? "end" : "middle" }); tx.textContent = v + "%"; curva.appendChild(tx);
+    });
+    var rx = svg("text", { x: px(50), y: H - 6, "text-anchor": "middle" }); rx.textContent = "Clientes chamados, em ordem de chance"; curva.appendChild(rx);
+    curva.appendChild(svg("line", { class: "acaso", x1: px(0), y1: py(0), x2: px(100), y2: py(100) }));
+    areaCurva = svg("path", { class: "area" }); curva.appendChild(areaCurva);
+    curva.appendChild(svg("path", { class: "linha", d: caminho(a.pontos) }));
+    guiaV = svg("line", { class: "guia" }); guiaH = svg("line", { class: "guia" });
+    curva.appendChild(guiaV); curva.appendChild(guiaH);
+    a.pontos.slice(1).forEach(function (p) {
+      curva.appendChild(svg("circle", { class: "ponto", cx: px(p.pc), cy: py(p.pv), r: 3.5 }));
+    });
+    alvoCurva = svg("circle", { class: "alvo", r: 8, cx: 0, cy: 0 }); curva.appendChild(alvoCurva);
+    // áreas de toque por cima de tudo (o ponto amarelo não bloqueia o clique)
+    a.pontos.slice(1).forEach(function (p) {
+      var t = svg("circle", { class: "toque", cx: px(p.pc), cy: py(p.pv), r: 14 });
+      t.addEventListener("click", function () { parte.value = p.parte; atualizar(); });
+      ligarDica(t, ["Os " + p.parte + "% mais prováveis", pct(p.pv) + " das vendas", pct(p.pl) + " das ligações"]);
+      curva.appendChild(t);
+    });
+  }
+
+  function atualizar() {
+    var s = segs[selSeg.value], x = +parte.value;
+    var a = acumular(s);
+    if (segAtual !== selSeg.value) { desenharCurva(a); segAtual = selSeg.value; }
+    var p = a.pontos[x / 5];
+    saida.textContent = " " + x + "%";
+    var conv = 100 * p.vendas / p.clientes, convSeg = 100 * a.tv / a.tc;
+    var frase = document.getElementById("sim-frase"); frase.textContent = "";
+    var quem = s.grupo === "Todos" ? "de todos os clientes" : "do segmento " + nomeSeg(s).toLocaleLowerCase("pt-BR");
+    frase.appendChild(document.createTextNode("Ligando para os " + x + "% mais prováveis " + quem + ", o banco faz "));
+    frase.appendChild(el("strong", null, pct(p.pl) + " das ligações e mantém " + pct(p.pv) + " das vendas"));
+    frase.appendChild(document.createTextNode("."));
+    var cards = document.getElementById("sim-cartoes"); cards.textContent = "";
+    cards.appendChild(cartao("Clientes chamados", num(p.clientes), "de " + num(a.tc) + " no segmento"));
+    cards.appendChild(cartao("Ligações feitas", num(p.ligacoes), pct(p.pl) + " das " + num(a.tl) + " (economia de " + pct(100 - p.pl) + ")"));
+    cards.appendChild(cartao("Vendas mantidas", num(p.vendas), pct(p.pv) + " das " + num(a.tv) + " vendas"));
+    cards.appendChild(cartao("Conversão da lista", pct(conv), "segmento inteiro: " + pct(convSeg)));
+    cards.appendChild(cartao("Vendas a cada 100 ligações", num(100 * p.vendas / p.ligacoes, 1), "segmento inteiro: " + num(100 * a.tv / a.tl, 1)));
+    alvoCurva.style.transform = "translate(" + px(p.pc) + "px," + py(p.pv) + "px)";
+    guiaV.setAttribute("x1", px(p.pc)); guiaV.setAttribute("x2", px(p.pc)); guiaV.setAttribute("y1", py(0)); guiaV.setAttribute("y2", py(p.pv));
+    guiaH.setAttribute("x1", px(0)); guiaH.setAttribute("x2", px(p.pc)); guiaH.setAttribute("y1", py(p.pv)); guiaH.setAttribute("y2", py(p.pv));
+    areaCurva.setAttribute("d", caminho(a.pontos.slice(0, x / 5 + 1)) + " L" + px(p.pc).toFixed(1) + " " + py(0) + " L" + px(0) + " " + py(0) + " Z");
+  }
+  var larguraCurva = 0;
+  function redesenharCurva() {
+    var w = curva.getBoundingClientRect().width;
+    if (Math.abs(w - larguraCurva) < 8) return;
+    larguraCurva = w; segAtual = null; atualizar();
+  }
+  selSeg.addEventListener("change", atualizar);
+  parte.addEventListener("input", atualizar);
+
+  desenharParar("venda");
+  desenharQuem("anterior");
+  linhaGuia(caixaDecis, mediaTeste, maxDecis, "média " + pct(mediaTeste, 2));
+  larguraCurva = curva.getBoundingClientRect().width; atualizar();
+  window.addEventListener("resize", function () {
+    redesenharCurva();
+    linhaGuia(caixaParar, guiaParar, maxParar, "metade da 1ª ligação");
+    linhaGuia(caixaDecis, mediaTeste, maxDecis, "média " + pct(mediaTeste, 2));
+  });
+})();
+</script>
+</body>
+</html>

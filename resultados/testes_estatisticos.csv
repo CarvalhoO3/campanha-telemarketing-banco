@@ -1,0 +1,4 @@
+﻿comparacao,grupo_a,clientes_a,vendas_a,pct_a,grupo_b,clientes_b,vendas_b,pct_b,diferenca_pp,ic95_min_pp,ic95_max_pp,z,p_valor
+Canal,Celular,26144,3853,14.7376,Telefone fixo,15044,787,5.2313,9.5063,8.9484,10.0642,29.3814,0.00e+00
+Campanha anterior,Comprou na anterior,1373,894,65.1129,Primeira campanha,35563,3141,8.8322,56.2807,53.7424,58.819,65.5983,0.00e+00
+Pontuação (teste),10% mais prováveis,1236,478,38.6731,outros 90%,11120,914,8.2194,30.4537,27.6911,33.2163,32.1245,0.00e+00
