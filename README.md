@@ -4,7 +4,7 @@
 
 Se o banco ligar primeiro para os 30% de clientes com maior pontuação, mantém **58,0% das vendas com 27,3% das ligações** (intervalo de 95%: 55,7% a 60,7% das vendas), medido em clientes que o modelo não viu.
 
-Os dados são reais: um banco português ligou para 41.188 clientes oferecendo um depósito a prazo, de mai/2008 a nov/2010, e os autores do estudo publicaram a base anonimizada na UCI. Foram 105.754 ligações e 4.640 vendas, uma venda a cada 22,8 ligações. Comparei quatro jeitos de gastar essas ligações:
+Os dados são reais: um banco português ligou para 41.188 clientes oferecendo um depósito a prazo, de mai/2008 a nov/2010, e os autores do estudo publicaram a base na UCI. Foram 105.754 ligações e 4.640 vendas, uma venda a cada 22,8 ligações. Comparei quatro jeitos de gastar essas ligações:
 
 | Regra para a próxima campanha | Ligações | Vendas | Onde foi medido |
 |---|---:|---:|---|
@@ -13,7 +13,7 @@ Os dados são reais: um banco português ligou para 41.188 clientes oferecendo u
 | Ligar só para os 50% com maior pontuação | 46,1% | 76,7% (74,4% a 78,7%) | 12.356 clientes que o modelo não viu |
 | Ligar só para os 30% com maior pontuação | 27,3% | 58,0% (55,7% a 60,7%) | 12.356 clientes que o modelo não viu |
 
-Recomendo juntar a segunda e a terceira linhas: ordenar a lista pela pontuação antes de discar e não passar da 4ª ligação por cliente. O corte de 30% ou 50% depende de quanta venda a gerência aceita trocar por menos ligações, e o [painel](https://carvalhoo3.github.io/campanha-telemarketing-banco/painel.html) tem um simulador para testar outros cortes e filtrar por segmento.
+Recomendo juntar a regra das 4 ligações com uma das duas linhas de pontuação: ordenar a lista pela pontuação antes de discar e não passar da 4ª ligação por cliente. O corte de 30% ou 50% depende de quanta venda a gerência aceita trocar por menos ligações, e o [painel](https://carvalhoo3.github.io/campanha-telemarketing-banco/painel.html) tem um simulador para testar outros cortes e filtrar por segmento.
 
 ![Vendas mantidas conforme a lista cresce, ordenada pela pontuação](graficos/ganho_pontuacao.png)
 
@@ -114,7 +114,7 @@ Para abrir, instale o Power BI Desktop (gratuito), abra `powerbi/Telemarketing.p
 
 ## Antes de aplicar
 
-O ano não vem na base. Como o arquivo está em ordem de data, o script conta um ano novo cada vez que o mês "volta" (de dezembro para março, por exemplo). Por essa estimativa, os meses de taxa alta (março, setembro, outubro e dezembro) são quase todos de 2009 e 2010, e por isso o mês ficou fora da pontuação.
+O ano não vem na base. Como o arquivo está em ordem de data, o script conta um ano novo cada vez que o mês "volta" (de dezembro para março, por exemplo). Por essa estimativa, os meses de taxa alta (março, setembro, outubro e dezembro) são quase todos de 2009 e 2010, mais um motivo para o mês ter ficado fora da pontuação.
 
 "Vendas perdidas" ao parar na 4ª é um teto. A conta supõe que quem comprou na 6ª ligação não compraria antes, e parte dessas vendas poderia acontecer numa ligação anterior.
 
@@ -130,7 +130,7 @@ Antes de trocar a regra da campanha inteira, eu faria um piloto: metade dos oper
 
 Depois eu colocaria custo na conta. A base não tem o custo de uma ligação nem o valor de um depósito, e com esses dois números o corte de 30% ou 50% vira uma conta de lucro em vez de uma escolha da gerência.
 
-Por fim, reajustaria a pontuação com os contatos mais recentes. No teste por tempo, a AUC caiu de 0,727 para 0,669, e a conversão foi de 5,6% no período de ajuste para 24,6% no período de teste ([`resultados/modelo_resumo.csv`](resultados/modelo_resumo.csv)). Uma pontuação ajustada no passado perde força quando a campanha muda tanto.
+Por fim, reajustaria a pontuação com os contatos mais recentes. No teste por tempo, a AUC foi 0,669, contra 0,727 no teste sorteado (os clientes de teste não são os mesmos nos dois), e a conversão foi de 5,6% no período de ajuste para 24,6% no período de teste ([`resultados/modelo_resumo.csv`](resultados/modelo_resumo.csv)). A minha hipótese, que não medi, é que uma pontuação ajustada no passado perde força quando a campanha muda tanto.
 
 ## Conclusões como o script escreve
 

@@ -362,7 +362,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
     <ul class="indicadores" aria-label="Indicadores da campanha">
       <li><span class="ind-rotulo">Clientes contatados</span><span class="ind-valor">$contatos</span><span class="ind-contexto">$ligacoes ligações, $ligacoes_por_cliente por cliente, de $periodo.</span></li>
       <li><span class="ind-rotulo">Conversão geral</span><span class="ind-valor">$pct_conversao<small>%</small></span><span class="ind-contexto">$vendas vendas: uma a cada $ligacoes_por_venda ligações.</span></li>
-      <li><span class="ind-rotulo">Celular contra fixo</span><span class="ind-valor">$celular_vezes<small>vezes</small></span><span class="ind-contexto">$celular_pct% no celular, $fixo_pct% no fixo. Dentro do mesmo ano, de $ac_vezes_min a $ac_vezes_max vezes.</span></li>
+      <li><span class="ind-rotulo">Celular contra fixo, no mesmo ano</span><span class="ind-valor">$ac_vezes_min <small>a</small> $ac_vezes_max<small>vezes</small></span><span class="ind-contexto">a taxa do fixo, comparando dentro de cada ano. Na conta geral, com os anos misturados, dá $celular_vezes vezes ($celular_pct% contra $fixo_pct%).</span></li>
       <li><span class="ind-rotulo">Compraram na campanha anterior</span><span class="ind-valor">$ant_sucesso_pct<small>%</small></span><span class="ind-contexto">compram de novo. Na primeira campanha, $ant_nova_pct%.</span></li>
       <li><span class="ind-rotulo">Parar depois da ${parar_depois}ª ligação</span><span class="ind-valor">&minus;$corte_pct_ligacoes<small>%</small></span><span class="ind-contexto">das ligações, perdendo no máximo $corte_pct_vendas% das vendas.</span></li>
     </ul>
@@ -437,7 +437,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
       <img class="reserva-img" src="graficos/profissao.png" alt="Conversão por profissão" loading="lazy">
       <details class="ver-tabela">
         <summary>A diferença é real ou pode ser acaso? (teste estatístico)</summary>
-        <p class="nota-tabela">Teste z de duas proporções. A hipótese de partida é que as duas taxas são iguais; o p-valor diz a chance de ver uma diferença deste tamanho se isso fosse verdade. O intervalo de 95% mostra entre quanto e quanto a diferença real deve estar. Celular contra fixo: <strong>$t_canal_dif pontos</strong> (de $t_canal_ic_min a $t_canal_ic_max; p-valor $t_canal_p).</p>
+        <p class="nota-tabela">Teste z de duas proporções. A hipótese de partida é que as duas taxas são iguais; o p-valor diz a chance de ver uma diferença deste tamanho se isso fosse verdade. O intervalo de 95% mostra entre quanto e quanto a diferença real deve estar. Celular contra fixo, com os anos misturados: <strong>$t_canal_dif pontos</strong> (de $t_canal_ic_min a $t_canal_ic_max; p-valor $t_canal_p). Dentro do mesmo ano a vantagem do celular é menor.</p>
         <div class="tabela-rolagem so-com-js" tabindex="0" role="region" aria-label="Testes estatísticos, com rolagem">
           <table id="tab-testes">
             <caption class="so-leitor">Diferença de conversão entre grupos, com intervalo de 95% e p-valor. Use os botões do cabeçalho para ordenar.</caption>
@@ -533,7 +533,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
         <div><dt>Período</dt><dd>Campanhas de um banco português de $periodo: $contatos clientes e $ligacoes ligações. A base não traz o ano; ele foi estimado pela ordem do arquivo, que vem em ordem de data.</dd></div>
         <div><dt>Pontuação</dt><dd>Regressão logística feita com numpy, com idade (em faixas), profissão, estado civil, escolaridade, crédito em atraso, financiamento imobiliário, empréstimo pessoal, canal e resultado da campanha anterior. Ajustada em $clientes_ajuste clientes sorteados e medida em outros $clientes_teste (AUC $auc, intervalo de 95% de $auc_ic_min a $auc_ic_max por bootstrap com $repeticoes sorteios dos clientes de teste). Numa conferência mais dura, com ajuste no começo da campanha e teste no fim, os 30% mais prováveis concentraram $tempo_top30% das vendas.</dd></div>
         <div><dt>Fora da conta</dt><dd>A duração da ligação (só se sabe depois de ligar e quase entrega a resposta), o número de ligações (conta até a ligação que vendeu), o mês, o dia e os indicadores econômicos (dizem quando se ligou e são iguais para todos os clientes do mesmo dia).</dd></div>
-        <div><dt>Cuidados</dt><dd>A conversão mudou muito no tempo ($ano_2008_pct% em 2008, $ano_2010_pct% em 2010), então o mês sozinho engana. "Vendas perdidas" ao parar de ligar é um teto. Os números mostram associação, não causa, e descrevem esta base histórica.</dd></div>
+        <div><dt>Cuidados</dt><dd>A conversão mudou muito no tempo ($ano_2008_pct% em 2008, $ano_2010_pct% em 2010), então o mês sozinho engana. "Vendas perdidas" ao parar de ligar é um teto. Nenhum desses grupos foi sorteado pelo banco; os números descrevem o que aconteceu nesta base, de $periodo.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/campanha-telemarketing-banco">Ver o código no GitHub</a>

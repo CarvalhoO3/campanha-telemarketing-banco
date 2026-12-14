@@ -4,7 +4,7 @@
 
 If the bank calls the top 30% of clients by score first, it keeps **58.0% of sales with 27.3% of the calls** (95% interval: 55.7% to 60.7% of sales), measured on clients the model never saw.
 
-The data is real: a Portuguese bank called 41,188 clients to sell a term deposit between May 2008 and Nov 2010, and the study authors published the anonymised records on UCI. That was 105,754 calls and 4,640 sales, one sale every 22.8 calls. I compared four ways to spend those calls:
+The data is real: a Portuguese bank called 41,188 clients to sell a term deposit between May 2008 and Nov 2010, and the study authors published the records on UCI. That was 105,754 calls and 4,640 sales, one sale every 22.8 calls. I compared four ways to spend those calls:
 
 | Rule for the next campaign | Calls | Sales | Measured on |
 |---|---:|---:|---|
@@ -13,13 +13,13 @@ The data is real: a Portuguese bank called 41,188 clients to sell a term deposit
 | Call only the top 50% by score | 46.1% | 76.7% (74.4% to 78.7%) | 12,356 clients the model did not see |
 | Call only the top 30% by score | 27.3% | 58.0% (55.7% to 60.7%) | 12,356 clients the model did not see |
 
-My recommendation combines rows two and three: rank the list by score before dialing and stop after the 4th call. The [dashboard](https://carvalhoo3.github.io/campanha-telemarketing-banco/painel.html) (in Portuguese) has a simulator for other cut-offs.
+My recommendation combines the 4-call cap with one of the two score rows: rank the list by score before dialing and stop after the 4th call. The [dashboard](https://carvalhoo3.github.io/campanha-telemarketing-banco/painel.html) (in Portuguese) has a simulator for other cut-offs.
 
 ![Sales kept as the list grows, ordered by the score](graficos/ganho_pontuacao.png)
 
 ## Why the score holds up
 
-Call duration predicts sales best, but it only exists after the call (sales lasted 553 seconds on average, against 221), so I left it out, as the dataset documentation suggests. The score is a logistic regression written with numpy, using 9 fields the bank knows before calling. Fitted on 28,832 clients and tested on another 12,356: AUC 0.727 (95% interval 0.712 to 0.743); the top 10% converted 38.7% and the bottom 10% 3.6%. I used a bootstrap for the intervals (2,000 resamples of the test clients), because the share of sales in the top 30% has no textbook formula; it covers sampling noise in the test set, with the weights held fixed. Fitting on the oldest 70% and testing on the newest 30%, the AUC dropped to 0.669 and the top 30% still held 51.0% of sales. Deciles come from [`sql/08_decis_pontuacao.sql`](sql/08_decis_pontuacao.sql), with a CTE, `NTILE(10)` and running `SUM() OVER (ORDER BY decil)`.
+Call duration predicts sales best, but it only exists after the call (sales lasted 553 seconds on average, against 221), so I left it out, as the dataset documentation suggests. The score is a logistic regression written with numpy, using 9 fields the bank knows before calling. Fitted on 28,832 clients and tested on another 12,356: AUC 0.727 (95% interval 0.712 to 0.743); the top 10% converted 38.7% and the bottom 10% 3.6%. I used a bootstrap for the intervals (2,000 resamples of the test clients), because the share of sales in the top 30% has no textbook formula; it covers sampling noise in the test set, with the weights held fixed. Fitting on the oldest 70% and testing on the newest 30% (a different test group), the AUC was 0.669 and the top 30% still held 51.0% of sales. Deciles come from [`sql/08_decis_pontuacao.sql`](sql/08_decis_pontuacao.sql), with a CTE, `NTILE(10)` and running `SUM() OVER (ORDER BY decil)`.
 
 ## Do the gaps pass a test?
 
@@ -63,7 +63,7 @@ To open it, install Power BI Desktop (free), open `powerbi/Telemarketing.pbip` a
 
 ## What I would test next
 
-A pilot before changing the whole campaign: half the agents follow the ranked list with the 4-call cap, the other half keep the current routine, with clients randomly split between them. Everything above is a simulation on past calls, and only a randomised pilot measures the effect of the rule. With the cost of a call and the value of a deposit, which the data does not have, the 30% or 50% cut-off becomes a profit calculation. I would also refit the score on recent contacts: in the time-based test the AUC fell to 0.669 while conversion rose from 5.6% to 24.6% ([`resultados/modelo_resumo.csv`](resultados/modelo_resumo.csv)).
+A pilot before changing the whole campaign: half the agents follow the ranked list with the 4-call cap, the other half keep the current routine, with clients randomly split between them. Everything above is a simulation on past calls, and only a randomised pilot measures the effect of the rule. With the cost of a call and the value of a deposit, which the data does not have, the 30% or 50% cut-off becomes a profit calculation. I would also refit the score on recent contacts: in the time-based test the AUC was 0.669 (against 0.727 on a different, random test group) while conversion rose from 5.6% to 24.6% ([`resultados/modelo_resumo.csv`](resultados/modelo_resumo.csv)).
 
 ## Data and license
 

@@ -362,7 +362,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
     <ul class="indicadores" aria-label="Indicadores da campanha">
       <li><span class="ind-rotulo">Clientes contatados</span><span class="ind-valor">41.188</span><span class="ind-contexto">105.754 ligações, 2,57 por cliente, de mai/2008 a nov/2010.</span></li>
       <li><span class="ind-rotulo">Conversão geral</span><span class="ind-valor">11,27<small>%</small></span><span class="ind-contexto">4.640 vendas: uma a cada 22,8 ligações.</span></li>
-      <li><span class="ind-rotulo">Celular contra fixo</span><span class="ind-valor">2,8<small>vezes</small></span><span class="ind-contexto">14,74% no celular, 5,23% no fixo. Dentro do mesmo ano, de 1,4 a 2,0 vezes.</span></li>
+      <li><span class="ind-rotulo">Celular contra fixo, no mesmo ano</span><span class="ind-valor">1,4 <small>a</small> 2,0<small>vezes</small></span><span class="ind-contexto">a taxa do fixo, comparando dentro de cada ano. Na conta geral, com os anos misturados, dá 2,8 vezes (14,74% contra 5,23%).</span></li>
       <li><span class="ind-rotulo">Compraram na campanha anterior</span><span class="ind-valor">65,1<small>%</small></span><span class="ind-contexto">compram de novo. Na primeira campanha, 8,8%.</span></li>
       <li><span class="ind-rotulo">Parar depois da 4ª ligação</span><span class="ind-valor">&minus;19,3<small>%</small></span><span class="ind-contexto">das ligações, perdendo no máximo 6,6% das vendas.</span></li>
     </ul>
@@ -437,7 +437,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
       <img class="reserva-img" src="graficos/profissao.png" alt="Conversão por profissão" loading="lazy">
       <details class="ver-tabela">
         <summary>A diferença é real ou pode ser acaso? (teste estatístico)</summary>
-        <p class="nota-tabela">Teste z de duas proporções. A hipótese de partida é que as duas taxas são iguais; o p-valor diz a chance de ver uma diferença deste tamanho se isso fosse verdade. O intervalo de 95% mostra entre quanto e quanto a diferença real deve estar. Celular contra fixo: <strong>9,5 pontos</strong> (de 8,9 a 10,1; p-valor menor que 0,001).</p>
+        <p class="nota-tabela">Teste z de duas proporções. A hipótese de partida é que as duas taxas são iguais; o p-valor diz a chance de ver uma diferença deste tamanho se isso fosse verdade. O intervalo de 95% mostra entre quanto e quanto a diferença real deve estar. Celular contra fixo, com os anos misturados: <strong>9,5 pontos</strong> (de 8,9 a 10,1; p-valor menor que 0,001). Dentro do mesmo ano a vantagem do celular é menor.</p>
         <div class="tabela-rolagem so-com-js" tabindex="0" role="region" aria-label="Testes estatísticos, com rolagem">
           <table id="tab-testes">
             <caption class="so-leitor">Diferença de conversão entre grupos, com intervalo de 95% e p-valor. Use os botões do cabeçalho para ordenar.</caption>
@@ -533,7 +533,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
         <div><dt>Período</dt><dd>Campanhas de um banco português de mai/2008 a nov/2010: 41.188 clientes e 105.754 ligações. A base não traz o ano; ele foi estimado pela ordem do arquivo, que vem em ordem de data.</dd></div>
         <div><dt>Pontuação</dt><dd>Regressão logística feita com numpy, com idade (em faixas), profissão, estado civil, escolaridade, crédito em atraso, financiamento imobiliário, empréstimo pessoal, canal e resultado da campanha anterior. Ajustada em 28.832 clientes sorteados e medida em outros 12.356 (AUC 0,727, intervalo de 95% de 0,712 a 0,743 por bootstrap com 2.000 sorteios dos clientes de teste). Numa conferência mais dura, com ajuste no começo da campanha e teste no fim, os 30% mais prováveis concentraram 51,0% das vendas.</dd></div>
         <div><dt>Fora da conta</dt><dd>A duração da ligação (só se sabe depois de ligar e quase entrega a resposta), o número de ligações (conta até a ligação que vendeu), o mês, o dia e os indicadores econômicos (dizem quando se ligou e são iguais para todos os clientes do mesmo dia).</dd></div>
-        <div><dt>Cuidados</dt><dd>A conversão mudou muito no tempo (4,8% em 2008, 52,1% em 2010), então o mês sozinho engana. "Vendas perdidas" ao parar de ligar é um teto. Os números mostram associação, não causa, e descrevem esta base histórica.</dd></div>
+        <div><dt>Cuidados</dt><dd>A conversão mudou muito no tempo (4,8% em 2008, 52,1% em 2010), então o mês sozinho engana. "Vendas perdidas" ao parar de ligar é um teto. Nenhum desses grupos foi sorteado pelo banco; os números descrevem o que aconteceu nesta base, de mai/2008 a nov/2010.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/campanha-telemarketing-banco">Ver o código no GitHub</a>
