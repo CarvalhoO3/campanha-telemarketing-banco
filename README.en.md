@@ -16,24 +16,25 @@
 
 ## What I would do with this
 
-1. Sort the list before dialing: previous buyers first, then mobile numbers (14.74% conversion, against 5.23% for landlines) and the age extremes (65 or older: 47.2%; up to 24: 24.0%).
+1. Sort the list before dialing: previous buyers first, then mobile numbers (within the same year, 1.4 to 2.0 times the landline rate) and the age extremes (65 or older: 47.2%; up to 24: 24.0%).
 2. Cap the effort at 4 calls per client. From the 5th call on, each call sells less than half of what the 1st one sells.
 3. Spend the saved calls on new clients from the top of the list.
 
 ## Data
 
 - **Source:** [Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing), UCI Machine Learning Repository, file `bank-additional-full.csv`: 41,188 clients of a Portuguese bank, May 2008 to Nov 2010. Moro, Rita and Cortez (2014), [doi:10.24432/C5K306](https://doi.org/10.24432/C5K306).
-- **License:** CC BY 4.0, as stated on the [UCI dataset page](https://archive.ics.uci.edu/dataset/222/bank+marketing) (checked on 2026-12-14).
+- **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as stated on the [UCI dataset page](https://archive.ics.uci.edu/dataset/222/bank+marketing) (checked on 2026-12-14).
 
 ## Method
 
-- **SQL (SQLite):** 10 commented queries in [`sql/`](sql/), with CTEs and window functions (`SUM() OVER` running totals for the "when to stop" analysis).
+- **SQL (SQLite):** 11 commented queries in [`sql/`](sql/), with CTEs and window functions (`SUM() OVER` running totals for the "when to stop" analysis).
 - **Score:** a logistic regression written with numpy, using 9 fields the bank knows before calling. Call duration was left out: it only exists after the call (sales lasted 553 seconds on average, against 221 for the rest). Fitted on 28,832 clients and tested on another 12,356: AUC 0.727. The top 10% converted 38.7%, the bottom 10% 3.6%. Fitting on the oldest 70% and testing on the newest 30%, the top 30% still held 51.0% of sales.
-- **Statistics:** two-proportion z tests with 95% intervals and a Bonferroni correction for 3 comparisons ([`resultados/testes_estatisticos.csv`](resultados/testes_estatisticos.csv)). Mobile vs landline: 9.5 points (8.9 to 10.1).
+- **Statistics:** two-proportion z tests with 95% intervals and a Bonferroni correction for 3 comparisons ([`resultados/testes_estatisticos.csv`](resultados/testes_estatisticos.csv)). Mobile vs landline: 9.5 points (8.9 to 10.1), with years mixed (see limitations).
 
 ## Limitations
 
 - The year is not in the data; it is estimated from the file order. Conversion went from 4.8% in 2008 to 52.1% in 2010, so months from different years are not comparable.
+- The mobile advantage mixes channel and year: mobile was 50.5% of contacts in 2008 and 91.8% in 2009, when conversion was already much higher. Within each estimated year, mobile vs landline was 5.7% vs 3.9% (2008), 19.9% vs 14.6% (2009) and 57.7% vs 28.4% (2010), not the 2.8 times of the overall rates ([`sql/10_ano_canal.sql`](sql/10_ano_canal.sql)).
 - "Sales lost" when stopping is an upper bound: some of those clients might have bought on an earlier call.
 - Association, not cause: historical data from one Portuguese bank.
 

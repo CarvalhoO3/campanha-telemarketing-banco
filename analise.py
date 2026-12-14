@@ -378,7 +378,9 @@ def testes_estatisticos(r):
     ]
     df = pd.DataFrame(testes)
     saida = df.round(4)
-    saida["p_valor"] = saida["p_valor"].map(lambda p: f"{p:.2e}")
+    # p-valor formatado a partir do valor sem arredondar; abaixo de ~1e-300 o
+    # float zera (erfc estoura para baixo), então grava o limite em vez de 0
+    saida["p_valor"] = df["p_valor"].map(lambda p: f"{p:.2e}" if p > 0 else "<1e-300")
     saida.to_csv(RESULTADOS / "testes_estatisticos.csv", index=False, encoding="utf-8-sig")
     print("\nTestes estatísticos (diferença de conversão, teste z de duas proporções)")
     print(saida.to_string(index=False))
@@ -681,6 +683,21 @@ def calcular_numeros(r, modelo, testes, df):
         "tempo_top50": br(tempo["captura_50"] * 100),
     }
 
+    # canal dentro de cada ano estimado (o celular ganhou peso quando a conversão subiu)
+    ano_canal = r["10_ano_canal"].set_index(["ano_estimado", "canal"])
+    razoes = []
+    for a in (2008, 2009, 2010):
+        t[f"ac_{a}_cel"] = br(ano_canal.loc[(a, "Celular"), "pct_conversao"])
+        t[f"ac_{a}_fixo"] = br(ano_canal.loc[(a, "Telefone fixo"), "pct_conversao"])
+        t[f"ac_{a}_parte_cel"] = br(ano_canal.loc[(a, "Celular"), "pct_dos_contatos_do_ano"])
+        razoes.append(ano_canal.loc[(a, "Celular"), "pct_conversao"]
+                      / ano_canal.loc[(a, "Telefone fixo"), "pct_conversao"])
+    t["ac_vezes_min"] = br(min(razoes))
+    t["ac_vezes_max"] = br(max(razoes))
+    t["canal_por_ano"] = (f"em 2008, {t['ac_2008_cel']}% no celular contra {t['ac_2008_fixo']}% no fixo; "
+                          f"em 2009, {t['ac_2009_cel']}% contra {t['ac_2009_fixo']}%; "
+                          f"em 2010, {t['ac_2010_cel']}% contra {t['ac_2010_fixo']}%")
+
     def p_texto(p):
         return "menor que 0,001" if p < 0.001 else br(p, 3)
 
@@ -715,7 +732,11 @@ def calcular_numeros(r, modelo, testes, df):
         f"{t['ant_sucesso_contatos']}% dos contatos, mas {t['ant_sucesso_vendas']}% das vendas), contra "
         f"{t['ant_nova_pct']}% de quem está na primeira campanha. Depois, pela taxa: {t['acima_media']}. "
         f"O celular converte {t['celular_pct']}% e o telefone fixo {t['fixo_pct']}% ({t['celular_vezes']} "
-        f"vezes a taxa do fixo). As faixas de {t['idade_min_faixas']} anos ficam em {t['idade_min_pct']}% e, "
+        f"vezes a taxa do fixo), mas parte dessa vantagem vem do ano: o celular era "
+        f"{t['ac_2008_parte_cel']}% dos contatos em 2008 e {t['ac_2009_parte_cel']}% em 2009, quando a "
+        f"conversão já era bem maior. Comparando dentro do mesmo ano estimado, o celular ainda converte "
+        f"mais ({t['canal_por_ano']}), mas de {t['ac_vezes_min']} a {t['ac_vezes_max']} vezes a taxa do fixo, "
+        f"abaixo das {t['celular_vezes']} vezes da conta geral. As faixas de {t['idade_min_faixas']} anos ficam em {t['idade_min_pct']}% e, "
         f"por profissão, {t['prof_ultima']} tem a menor taxa ({t['prof_ultima_pct']}%).",
         f"Teste estatístico (teste z de duas proporções, 95% de confiança): a diferença entre celular e "
         f"fixo é de {t['t_canal_dif']} pontos percentuais (intervalo de {t['t_canal_ic_min']} a "

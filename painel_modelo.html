@@ -359,7 +359,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
     <ul class="indicadores" aria-label="Indicadores da campanha">
       <li><span class="ind-rotulo">Clientes contatados</span><span class="ind-valor">$contatos</span><span class="ind-contexto">$ligacoes ligações, $ligacoes_por_cliente por cliente, de $periodo.</span></li>
       <li><span class="ind-rotulo">Conversão geral</span><span class="ind-valor">$pct_conversao<small>%</small></span><span class="ind-contexto">$vendas vendas: uma a cada $ligacoes_por_venda ligações.</span></li>
-      <li><span class="ind-rotulo">Celular contra fixo</span><span class="ind-valor">$celular_vezes<small>vezes</small></span><span class="ind-contexto">$celular_pct% de conversão no celular, $fixo_pct% no telefone fixo.</span></li>
+      <li><span class="ind-rotulo">Celular contra fixo</span><span class="ind-valor">$celular_vezes<small>vezes</small></span><span class="ind-contexto">$celular_pct% no celular, $fixo_pct% no fixo. Dentro do mesmo ano, de $ac_vezes_min a $ac_vezes_max vezes.</span></li>
       <li><span class="ind-rotulo">Compraram na campanha anterior</span><span class="ind-valor">$ant_sucesso_pct<small>%</small></span><span class="ind-contexto">compram de novo. Na primeira campanha, $ant_nova_pct%.</span></li>
       <li><span class="ind-rotulo">Parar depois da ${parar_depois}ª ligação</span><span class="ind-valor">&minus;$corte_pct_ligacoes<small>%</small></span><span class="ind-contexto">das ligações, perdendo no máximo $corte_pct_vendas% das vendas.</span></li>
     </ul>
@@ -412,6 +412,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
       <span class="num">Pergunta 2</span>
       <h2 id="s2">Quem compra mais?</h2>
       <p class="resposta">Quem já comprou antes: <strong>$ant_sucesso_pct%</strong> de conversão, contra $pct_conversao% na média. Depois vêm o celular ($celular_pct%), as pontas da idade ($idade_max_faixa anos: $idade_max_pct%; até 24: $idade_jovem_pct%) e a profissão $prof_1 ($prof_1_pct%).</p>
+      <p class="apoio">Parte da vantagem do celular vem do ano: ele era $ac_2008_parte_cel% dos contatos em 2008 e $ac_2009_parte_cel% em 2009, quando a conversão já era maior. No mesmo ano: $canal_por_ano.</p>
       <p class="apoio so-com-js">Troque o recorte. Passe o mouse ou toque numa barra para ver quantos clientes há no grupo: grupo pequeno com taxa alta ajuda pouco no volume.</p>
     </div>
     <div class="painel">
