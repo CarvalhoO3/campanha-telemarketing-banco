@@ -5,29 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Telemarketing de banco: a quem ligar primeiro e quando parar | Luan Carvalho</title>
 <meta name="description" content="Painel com $contatos clientes de uma campanha de telemarketing de um banco português ($periodo): quem compra, quando parar de ligar e um simulador de lista de ligações.">
-<meta name="theme-color" content="#ECEEE9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F3EEE4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2322201C'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23D9622F'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2322201C'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa.
+/* Identidade própria: folha de discagem impressa. Papel creme, tinta quente, petróleo
+   para ação e coral só no dado que importa (vendas mantidas). Títulos em Archivo
+   larga; números em Archivo estreita, como numa planilha de chamadas.
    Detalhe próprio deste painel: as duas réguas "ligações feitas x vendas mantidas". */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
-  --marca-texto: #F2C230;
-  --abaixo: #7D8696;
+  --papel: #F3EEE4;
+  --papel-2: #E8E0D1;
+  --folha: #FBF8F2;
+  --tinta: #22201C;
+  --grafite: #5A544A;
+  --linha: rgba(34, 32, 28, 0.16);
+  --linha-forte: rgba(34, 32, 28, 0.34);
+  --cobalto: #0B6B63;
+  --cobalto-escuro: #08514B;
+  --marca-texto: #D9622F;
+  --abaixo: #8E8576;
+  --listra: #D6CBB8;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: "Archivo", "Segoe UI", system-ui, -apple-system, sans-serif;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -56,7 +58,8 @@ td.num { font-variant-numeric: tabular-nums; }
 a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.015em; font-stretch: 112%; text-wrap: balance; }
+.ind-valor, .regua-rotulo b, .faixa-legenda b { font-stretch: 78%; font-variant-numeric: tabular-nums; }
 p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
 .pular:focus { top: 1rem; color: var(--papel); }
@@ -86,7 +89,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 /* Topo */
 .topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
 .sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.topo h1 { font-size: var(--display); letter-spacing: -0.03em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
 .lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
 .grifo {
   background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
@@ -100,7 +103,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .faixa > span { display: block; height: 100%; }
 .p-resolveu { background: var(--marca-texto); }
 .p-nao { background: var(--tinta); }
-.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
+.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, var(--listra) 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
 @keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
 .faixa-legenda { display: grid; gap: 0.75rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .faixa-legenda li { display: grid; grid-template-columns: 0.9rem 1fr; gap: 0.6rem; align-items: start; font-size: var(--pequeno); color: var(--grafite); line-height: 1.4; }
@@ -114,7 +117,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
 .indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
 .ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.01em; line-height: 1; }
 .ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
 .ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
 
@@ -283,7 +286,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .regua { display: grid; gap: 0.35rem; }
 .regua-rotulo { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--pequeno); color: var(--grafite); }
 .regua-rotulo b { font-size: 1.375rem; color: var(--tinta); letter-spacing: -0.02em; line-height: 1.1; }
-.regua-trilho { position: relative; height: 2.25rem; border-radius: 4px; overflow: hidden; background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
+.regua-trilho { position: relative; height: 2.25rem; border-radius: 4px; overflow: hidden; background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, var(--listra) 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
 .regua-cheia { position: absolute; inset: 0 auto 0 0; transform-origin: left; animation: crescer 900ms var(--saida) both; }
 .regua-cheia.ligacoes { background: var(--tinta); }
 .regua-cheia.vendas { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); animation-delay: 150ms; }
@@ -321,7 +324,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#D9622F"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· proposta</small></span>
   </a>
   <nav aria-label="Seções do painel">
@@ -353,7 +356,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
           <div class="regua-trilho" aria-hidden="true"><span class="regua-cheia vendas" style="width: $top30_vendas_css%"></span></div>
         </div>
       </div>
-      <p class="cem-nota">Medido em <strong>$clientes_teste clientes de teste</strong>, que a pontuação não viu no ajuste. Com os 50% mais prováveis: $top50_ligacoes% das ligações e <strong>$top50_vendas% das vendas</strong>. A parte listrada é o que ficaria de fora.</p>
+      <p class="cem-nota">Medido em <strong>$clientes_teste clientes de teste</strong>, que a pontuação não viu no ajuste. Intervalo de 95% das vendas mantidas, por bootstrap: <strong>$top30_ic_min% a $top30_ic_max%</strong>. Com os 50% mais prováveis: $top50_ligacoes% das ligações e <strong>$top50_vendas% das vendas</strong>. A parte listrada é o que ficaria de fora.</p>
     </div>
 
     <ul class="indicadores" aria-label="Indicadores da campanha">
@@ -510,7 +513,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
         </div>
         <p class="sim-frase" id="sim-frase" aria-live="polite"></p>
         <ul class="cartoes" id="sim-cartoes"></ul>
-        <p class="painel-titulo">Vendas mantidas (eixo vertical) conforme a lista cresce<span>Linha azul: lista ordenada pela pontuação. Tracejado: lista sem ordem. Toque num ponto para escolher.</span></p>
+        <p class="painel-titulo">Vendas mantidas (eixo vertical) conforme a lista cresce<span>Linha cheia: lista ordenada pela pontuação. Tracejado: lista sem ordem. Toque num ponto para escolher.</span></p>
         <svg class="curva" id="sim-curva" viewBox="0 0 640 340" role="img" aria-labelledby="sim-curva-titulo"><title id="sim-curva-titulo">Curva de vendas mantidas por parte da lista chamada</title></svg>
       </div>
       <img class="reserva-img" src="graficos/ganho_pontuacao.png" alt="Vendas capturadas por parte da lista chamada, com a lista ordenada pela pontuação" loading="lazy">
@@ -528,7 +531,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
         <div><dt>Fonte</dt><dd>Base <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing">Bank Marketing</a> do UCI Machine Learning Repository (arquivo bank-additional-full.csv). Artigo: Moro, Cortez e Rita (2014), "A data-driven approach to predict the success of bank telemarketing", Decision Support Systems, <a href="https://doi.org/10.1016/j.dss.2014.03.001">doi:10.1016/j.dss.2014.03.001</a>.</dd></div>
         <div><dt>Licença</dt><dd>Creative Commons Atribuição 4.0 (CC BY 4.0), conforme a <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing">página do conjunto na UCI</a>.</dd></div>
         <div><dt>Período</dt><dd>Campanhas de um banco português de $periodo: $contatos clientes e $ligacoes ligações. A base não traz o ano; ele foi estimado pela ordem do arquivo, que vem em ordem de data.</dd></div>
-        <div><dt>Pontuação</dt><dd>Regressão logística feita com numpy, com idade (em faixas), profissão, estado civil, escolaridade, crédito em atraso, financiamento imobiliário, empréstimo pessoal, canal e resultado da campanha anterior. Ajustada em $clientes_ajuste clientes sorteados e medida em outros $clientes_teste (AUC $auc). Numa conferência mais dura, com ajuste no começo da campanha e teste no fim, os 30% mais prováveis concentraram $tempo_top30% das vendas.</dd></div>
+        <div><dt>Pontuação</dt><dd>Regressão logística feita com numpy, com idade (em faixas), profissão, estado civil, escolaridade, crédito em atraso, financiamento imobiliário, empréstimo pessoal, canal e resultado da campanha anterior. Ajustada em $clientes_ajuste clientes sorteados e medida em outros $clientes_teste (AUC $auc, intervalo de 95% de $auc_ic_min a $auc_ic_max por bootstrap com $repeticoes sorteios dos clientes de teste). Numa conferência mais dura, com ajuste no começo da campanha e teste no fim, os 30% mais prováveis concentraram $tempo_top30% das vendas.</dd></div>
         <div><dt>Fora da conta</dt><dd>A duração da ligação (só se sabe depois de ligar e quase entrega a resposta), o número de ligações (conta até a ligação que vendeu), o mês, o dia e os indicadores econômicos (dizem quando se ligou e são iguais para todos os clientes do mesmo dia).</dd></div>
         <div><dt>Cuidados</dt><dd>A conversão mudou muito no tempo ($ano_2008_pct% em 2008, $ano_2010_pct% em 2010), então o mês sozinho engana. "Vendas perdidas" ao parar de ligar é um teto. Os números mostram associação, não causa, e descrevem esta base histórica.</dd></div>
       </dl>
@@ -877,7 +880,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
       curva.appendChild(svg("circle", { class: "ponto", cx: px(p.pc), cy: py(p.pv), r: 3.5 }));
     });
     alvoCurva = svg("circle", { class: "alvo", r: 8, cx: 0, cy: 0 }); curva.appendChild(alvoCurva);
-    // áreas de toque por cima de tudo (o ponto amarelo não bloqueia o clique)
+    // áreas de toque por cima de tudo (o ponto em destaque não bloqueia o clique)
     a.pontos.slice(1).forEach(function (p) {
       var t = svg("circle", { class: "toque", cx: px(p.pc), cy: py(p.pv), r: 14 });
       t.addEventListener("click", function () { parte.value = p.parte; atualizar(); });

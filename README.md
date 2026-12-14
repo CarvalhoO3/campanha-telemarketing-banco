@@ -2,14 +2,16 @@
 
 [English version](README.en.md)
 
-Um banco português ligou para 41.188 clientes oferecendo um depósito a prazo, de mai/2008 a nov/2010. Foram 105.754 ligações e 4.640 vendas: uma venda a cada 22,8 ligações. Comparei quatro jeitos de gastar essas ligações:
+Se o banco ligar primeiro para os 30% de clientes com maior pontuação, mantém **58,0% das vendas com 27,3% das ligações** (intervalo de 95%: 55,7% a 60,7% das vendas), medido em clientes que o modelo não viu.
+
+Os dados são reais: um banco português ligou para 41.188 clientes oferecendo um depósito a prazo, de mai/2008 a nov/2010, e os autores do estudo publicaram a base anonimizada na UCI. Foram 105.754 ligações e 4.640 vendas, uma venda a cada 22,8 ligações. Comparei quatro jeitos de gastar essas ligações:
 
 | Regra para a próxima campanha | Ligações | Vendas | Onde foi medido |
 |---|---:|---:|---|
 | Ligar para todos, sem limite (o que o banco fez) | 100% | 100% | base inteira |
 | Parar depois da 4ª ligação para o mesmo cliente | 19,3% a menos | no máximo 6,6% a menos | base inteira |
-| Ligar só para os 50% com maior pontuação | 46,1% | 76,7% | 12.356 clientes que o modelo não viu |
-| Ligar só para os 30% com maior pontuação | 27,3% | 58,0% | 12.356 clientes que o modelo não viu |
+| Ligar só para os 50% com maior pontuação | 46,1% | 76,7% (74,4% a 78,7%) | 12.356 clientes que o modelo não viu |
+| Ligar só para os 30% com maior pontuação | 27,3% | 58,0% (55,7% a 60,7%) | 12.356 clientes que o modelo não viu |
 
 Recomendo juntar a segunda e a terceira linhas: ordenar a lista pela pontuação antes de discar e não passar da 4ª ligação por cliente. O corte de 30% ou 50% depende de quanta venda a gerência aceita trocar por menos ligações, e o [painel](https://carvalhoo3.github.io/campanha-telemarketing-banco/painel.html) tem um simulador para testar outros cortes e filtrar por segmento.
 
@@ -26,7 +28,9 @@ Recomendo juntar a segunda e a terceira linhas: ordenar a lista pela pontuação
 
 A coluna que mais "acerta" quem compra é `duration`, a duração da última ligação: as que venderam duraram em média 553 segundos, contra 221 nas outras. Só que ela só existe depois que a ligação aconteceu, e usá-la seria prever a resposta com a resposta. Deixei de fora, como a documentação da base recomenda. Pelo mesmo motivo saiu o número de ligações da campanha, que conta até a ligação que vendeu. Mês, dia e indicadores econômicos também ficaram fora, por outro motivo: dizem quando se ligou e são iguais para todos os clientes do mesmo dia, então não ajudam a escolher entre clientes.
 
-Sobraram 9 informações que o banco tem antes de ligar. Com elas escrevi uma regressão logística só com numpy, sem biblioteca de modelo, e guardei os pesos em [`resultados/pesos_pontuacao.csv`](resultados/pesos_pontuacao.csv), em "vezes a chance". Sorteei 28.832 clientes para ajustar e 12.356 só para medir, com a mesma taxa de venda nos dois grupos. Na parte de teste, a AUC foi 0,727 (0,5 seria sorteio). Os 10% de maior pontuação converteram 38,7%, 3,43 vezes a média do teste (11,27%), e os 10% de menor, 3,6%.
+Sobraram 9 informações que o banco tem antes de ligar. Com elas escrevi uma regressão logística só com numpy, sem biblioteca de modelo, e guardei os pesos em [`resultados/pesos_pontuacao.csv`](resultados/pesos_pontuacao.csv), em "vezes a chance". Sorteei 28.832 clientes para ajustar e 12.356 só para medir, com a mesma taxa de venda nos dois grupos. Na parte de teste, a AUC foi 0,727 (0,5 seria sorteio), com intervalo de 95% de 0,712 a 0,743. Os 10% de maior pontuação converteram 38,7%, 3,43 vezes a média do teste (11,27%), e os 10% de menor, 3,6%.
+
+Os intervalos da pontuação vêm de bootstrap: sorteei com reposição os clientes de teste 2.000 vezes e recalculei a AUC e a parte das vendas nos 30% e 50% do topo. Escolhi bootstrap porque a "parte das vendas no topo" não tem fórmula pronta de intervalo. Ele mede só a incerteza da amostra de teste; os pesos ficam fixos, então a variação de um novo ajuste fica de fora.
 
 Também fiz uma conferência mais dura: ajustei nos 70% de contatos mais antigos e testei nos 30% mais recentes, quando a conversão já era bem maior. A AUC caiu para 0,669, e os 30% mais prováveis ainda concentraram 51,0% das vendas.
 
@@ -75,7 +79,7 @@ Usei o teste z de duas proporções, com intervalo de 95%. A hipótese de partid
 | 10% de maior pontuação contra os outros 90% (teste) | 30,5 pontos | 27,7 a 33,2 | menor que 0,001 |
 | Celular contra fixo (anos misturados) | 9,5 pontos | 8,9 a 10,1 | menor que 0,001 |
 
-Como são 3 comparações, dividi o limite do p-valor por 3 (correção de Bonferroni: abaixo de 0,0167), e as três ficam bem abaixo dele. O teste mostra que a diferença existe nesta base; a causa fica em aberto. Resultados em [`resultados/testes_estatisticos.csv`](resultados/testes_estatisticos.csv).
+Como são 3 comparações, dividi o limite do p-valor por 3 (correção de Bonferroni: abaixo de 0,0167), e as três ficam bem abaixo dele. Nenhum desses grupos foi sorteado pelo banco, então o teste diz que a diferença é grande demais para ser acaso da amostra e não diz por que ela existe. Resultados em [`resultados/testes_estatisticos.csv`](resultados/testes_estatisticos.csv).
 
 ## Uma conta que eu tinha exagerado
 
@@ -120,6 +124,14 @@ Alguns pesos da pontuação se apoiam em poucos clientes. "Sem escolaridade", po
 
 A base tem 12 linhas repetidas, mantidas porque não há identificador de cliente, e tudo vem de um único banco português entre 2008 e 2010.
 
+## O que eu testaria a seguir
+
+Antes de trocar a regra da campanha inteira, eu faria um piloto: metade dos operadores segue a lista ordenada com limite de 4 ligações e a outra metade segue como hoje, com os clientes sorteados entre os dois grupos. É o único jeito de medir o efeito da regra, porque tudo aqui é simulação sobre o que já aconteceu.
+
+Depois eu colocaria custo na conta. A base não tem o custo de uma ligação nem o valor de um depósito, e com esses dois números o corte de 30% ou 50% vira uma conta de lucro em vez de uma escolha da gerência.
+
+Por fim, reajustaria a pontuação com os contatos mais recentes. No teste por tempo, a AUC caiu de 0,727 para 0,669, e a conversão foi de 5,6% no período de ajuste para 24,6% no período de teste ([`resultados/modelo_resumo.csv`](resultados/modelo_resumo.csv)). Uma pontuação ajustada no passado perde força quando a campanha muda tanto.
+
 ## Conclusões como o script escreve
 
 O `analise.py` reescreve este bloco a cada execução, com os números de `resultados/numeros.json`:
@@ -130,8 +142,8 @@ O `analise.py` reescreve este bloco a cada execução, com os números de `resul
 3. Quem compra mais: quem comprou na campanha anterior converte 65,1% (são só 3,3% dos contatos, mas 19,3% das vendas), contra 8,8% de quem está na primeira campanha. Depois, pela taxa: 65 ou mais anos (47,2%), estudante (31,4%), aposentado (25,2%), até 24 anos (24,0%) e celular (14,7%). O celular converte 14,74% e o telefone fixo 5,23% (2,8 vezes a taxa do fixo), mas parte dessa vantagem vem do ano: o celular era 50,5% dos contatos em 2008 e 91,8% em 2009, quando a conversão já era bem maior. Comparando dentro do mesmo ano estimado, o celular ainda converte mais (em 2008, 5,7% no celular contra 3,9% no fixo; em 2009, 19,9% contra 14,6%; em 2010, 57,7% contra 28,4%), mas de 1,4 a 2,0 vezes a taxa do fixo, abaixo das 2,8 vezes da conta geral. As faixas de 35 a 44 e 45 a 54 anos ficam em 8,7% e, por profissão, Operário tem a menor taxa (6,9%).
 4. Teste estatístico (teste z de duas proporções, 95% de confiança): a diferença entre celular e fixo é de 9,5 pontos percentuais (intervalo de 8,9 a 10,1; p-valor menor que 0,001); entre quem comprou na campanha anterior e quem está na primeira, 56,3 pontos (53,7 a 58,8; p-valor menor que 0,001). Como são 3 comparações ao mesmo tempo, o limite foi dividido por 3 (correção de Bonferroni: p-valor abaixo de 0,0167); as três diferenças continuam bem abaixo dele.
 5. Cuidado com o mês: março tem 50,5% de conversão e maio 6,4%, mas o ano pesa mais que o mês. Pelo ano estimado na ordem do arquivo, a conversão foi de 4,8% em 2008 (27.690 contatos) para 19,5% em 2009 e 52,1% em 2010 (anos estimados), e 96,2% dos contatos dos meses com menos de 1.000 contatos (março, setembro, outubro e dezembro) caem em 2009 e 2010.
-6. Pontuação: uma regressão logística com 9 informações que o banco tem antes de ligar (sem a duração da ligação) foi ajustada em 28.832 clientes e testada em outros 12.356. Os 10% com maior pontuação converteram 38,7% (3,43 vezes a média do teste, 11,27%) e os 10% com menor, 3,6%. AUC no teste sorteado: 0,727; ajustando no começo da campanha e testando no fim: 0,669.
-7. Economia, numa simulação com os dados históricos: ligando só para os 30% mais prováveis, o banco teria feito 27,3% das ligações e manteria 58,0% das vendas; com os 50% mais prováveis, 46,1% das ligações e 76,7% das vendas. Na conferência mais dura (ajuste nos 70% mais antigos, teste nos 30% mais recentes), os 30% mais prováveis concentrariam 51,0% das vendas.
+6. Pontuação: uma regressão logística com 9 informações que o banco tem antes de ligar (sem a duração da ligação) foi ajustada em 28.832 clientes e testada em outros 12.356. Os 10% com maior pontuação converteram 38,7% (3,43 vezes a média do teste, 11,27%) e os 10% com menor, 3,6%. AUC no teste sorteado: 0,727 (intervalo de 95%: 0,712 a 0,743); ajustando no começo da campanha e testando no fim: 0,669.
+7. Economia, numa simulação com os dados históricos: ligando só para os 30% mais prováveis, o banco teria feito 27,3% das ligações e manteria 58,0% das vendas (intervalo de 95% por bootstrap com 2.000 sorteios: 55,7% a 60,7%); com os 50% mais prováveis, 46,1% das ligações e 76,7% das vendas (74,4% a 78,7%). Na conferência mais dura (ajuste nos 70% mais antigos, teste nos 30% mais recentes), os 30% mais prováveis concentrariam 51,0% das vendas.
 <!-- CONCLUSOES:FIM -->
 
 Outros gráficos: [quando parar](graficos/retorno_por_ligacao.png), [conversão por grupo](graficos/conversao_por_grupo.png), [profissão](graficos/profissao.png), [mês e ano](graficos/mes_e_ano.png), [décimos da pontuação](graficos/lift_decis.png).
@@ -142,7 +154,7 @@ Outros gráficos: [quando parar](graficos/retorno_por_ligacao.png), [conversão 
 
 Licença Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), conforme a [página do conjunto na UCI](https://archive.ics.uci.edu/dataset/222/bank+marketing) (conferida em 07/12/2026): uso livre com crédito. Citação pedida pela fonte: S. Moro, P. Cortez e P. Rita. *A Data-Driven Approach to Predict the Success of Bank Telemarketing*. Decision Support Systems, 2014. [doi:10.1016/j.dss.2014.03.001](https://doi.org/10.1016/j.dss.2014.03.001). Conjunto: Moro, Rita e Cortez (2014), [doi:10.24432/C5K306](https://doi.org/10.24432/C5K306).
 
-A base bruta fica em `dados/`, fora do repositório; no repositório ficam só os resultados agregados.
+A base bruta fica em `dados/`, fora do repositório; no repositório ficam só os resultados agregados. O código está sob a licença MIT ([LICENSE](LICENSE)).
 
 ## Rodar
 

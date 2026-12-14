@@ -1,2 +1,2 @@
-﻿clientes_ajuste,clientes_teste,auc_teste,auc_ajuste,intercepto,tempo_auc,tempo_captura_30,tempo_captura_50,tempo_pct_conversao_ajuste,tempo_pct_conversao_teste
-28832,12356,0.7274,0.7338,-1.7661,0.6694,0.5096,0.6658,5.5704,24.5529
+﻿clientes_ajuste,clientes_teste,auc_teste,auc_ajuste,intercepto,ic_auc_min,ic_auc_max,ic_captura_30_min,ic_captura_30_max,ic_captura_50_min,ic_captura_50_max,tempo_auc,tempo_captura_30,tempo_captura_50,tempo_pct_conversao_ajuste,tempo_pct_conversao_teste
+28832,12356,0.7274,0.7338,-1.7661,0.7124,0.7428,0.5569,0.6065,0.7436,0.7874,0.6694,0.5096,0.6658,5.5704,24.5529

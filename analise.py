@@ -54,6 +54,7 @@ URL = "https://archive.ics.uci.edu/static/public/222/bank+marketing.zip"
 SEMENTE = 42          # sorteio da divisão ajuste/teste
 PARTE_TESTE = 0.30    # 30% dos clientes ficam fora do ajuste
 L2 = 1.0              # penalidade leve para os pesos não explodirem em grupos pequenos
+REPETICOES = 2000    # sorteios do bootstrap para o intervalo de 95%
 PARTES = (30, 50)     # partes da lista destacadas no texto (em %, múltiplos de 10)
 LINHAS_ESPERADAS = 41188
 ANOS_ESPERADOS = {2008, 2009, 2010}
@@ -97,17 +98,17 @@ VALORES_PT = {
     "loan": {"no": "não", "yes": "sim", "unknown": "não informado"},
 }
 
-TINTA = "#18202D"
-GRAFITE = "#475163"
-COBALTO = "#2B45D8"
-CINZA = "#9AA3B2"
-AMARELO = "#F2C230"
+TINTA = "#22201C"
+GRAFITE = "#5A544A"
+COBALTO = "#0B6B63"   # petróleo, a cor de ação do painel
+CINZA = "#A39A8B"
+CORAL = "#D9622F"     # só no dado que importa
 
 plt.rcParams.update({
     "font.size": 11,
     "axes.spines.top": False,
     "axes.spines.right": False,
-    "axes.edgecolor": "#b0b8c1",
+    "axes.edgecolor": "#BDB3A3",
     "axes.titlesize": 13,
     "axes.titleweight": "bold",
     "axes.titlelocation": "left",
@@ -270,6 +271,20 @@ def captura(chance, y, parte):
     return y[ordem[:corte]].sum() / y.sum()
 
 
+def bootstrap_teste(chance, y):
+    """Intervalo de 95% (percentis 2,5 e 97,5) por bootstrap: sorteia com reposição os
+    clientes de teste e recalcula a AUC e a parte das vendas nos 30% e 50% de maior chance.
+    Mede a incerteza da amostra de teste; os pesos da pontuação ficam fixos."""
+    sorteio = np.random.default_rng(SEMENTE + 1)
+    valores = {"auc": [], **{f"captura_{p}": [] for p in PARTES}}
+    for _ in range(REPETICOES):
+        i = sorteio.integers(0, len(y), len(y))
+        valores["auc"].append(auc(chance[i], y[i]))
+        for p in PARTES:
+            valores[f"captura_{p}"].append(captura(chance[i], y[i], p / 100))
+    return {chave: np.percentile(v, [2.5, 97.5]) for chave, v in valores.items()}
+
+
 def pontuar(con, df):
     y = (df["y"] == "yes").to_numpy().astype(float)
     sorteio = np.random.default_rng(SEMENTE)
@@ -287,6 +302,7 @@ def pontuar(con, df):
 
     auc_teste = auc(chance[teste], y[teste])
     auc_ajuste = auc(chance[~teste], y[~teste])
+    ic = bootstrap_teste(chance[teste], y[teste])
 
     # Conferência extra: ajustar só no começo da campanha (70% mais antigos)
     # e testar no fim, quando a conversão era bem maior.
@@ -328,6 +344,9 @@ def pontuar(con, df):
         "clientes_ajuste": int((~teste).sum()), "clientes_teste": int(teste.sum()),
         "auc_teste": auc_teste, "auc_ajuste": auc_ajuste, "tempo": tempo,
         "intercepto": float(w[0]),
+        "ic_auc_min": ic["auc"][0], "ic_auc_max": ic["auc"][1],
+        **{f"ic_captura_{p}_{lado}": ic[f"captura_{p}"][j]
+           for p in PARTES for j, lado in enumerate(("min", "max"))},
     }
     pd.DataFrame([{**{k: v for k, v in modelo.items() if k != "tempo"},
                    **{f"tempo_{k}": v for k, v in tempo.items()}}]).round(4).to_csv(
@@ -416,7 +435,7 @@ def curva_ganho(ax, decis, destacar=(30, 50)):
             label="lista ordenada pela pontuação")
     for parte in destacar:
         linha = linha_da_parte(decis, parte)
-        ax.plot([parte], [linha["pct_vendas_acum"]], "o", markersize=11, color=AMARELO,
+        ax.plot([parte], [linha["pct_vendas_acum"]], "o", markersize=11, color=CORAL,
                 markeredgecolor=TINTA, markeredgewidth=1.5, zorder=5)
         ax.annotate(f"{parte}% dos clientes\n{br(linha['pct_vendas_acum'])}% das vendas",
                     (parte, linha["pct_vendas_acum"]), xytext=(12, -34),
@@ -425,7 +444,7 @@ def curva_ganho(ax, decis, destacar=(30, 50)):
     ax.set_ylim(0, 104)
     ax.set_xlabel("Clientes chamados, do mais provável ao menos provável (%)")
     ax.set_ylabel("Vendas capturadas (%)")
-    ax.grid(color="#e6e9ed")
+    ax.grid(color="#ECE6DB")
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="lower right")
 
@@ -450,7 +469,7 @@ def grafico_retorno(ret, parar_depois):
     ax.set_xticks(ret["ligacao"])
     ax.set_xlabel("Número da ligação para o mesmo cliente nesta campanha")
     ax.set_ylabel("% que comprou nesta ligação")
-    ax.grid(axis="y", color="#e6e9ed")
+    ax.grid(axis="y", color="#ECE6DB")
     ax.set_axisbelow(True)
     ax.set_title(f"Cada nova ligação vende menos: a partir da {parar_depois + 1}ª, "
                  "menos da metade da 1ª\n(entre os clientes que chegaram a receber aquela ligação)")
@@ -509,7 +528,7 @@ def grafico_tempo(mes, ano):
     a2.set_ylim(0, ano["pct_conversao"].max() * 1.25)
     a2.set_title("Por ano (estimado pela ordem)")
     for ax in (a1, a2):
-        ax.grid(axis="y", color="#e6e9ed")
+        ax.grid(axis="y", color="#ECE6DB")
         ax.set_axisbelow(True)
     salvar(fig, "mes_e_ano.png")
 
@@ -517,7 +536,7 @@ def grafico_tempo(mes, ano):
 def grafico_decis(decis):
     fig, ax = plt.subplots(figsize=(9, 4.4))
     media = decis["vendas"].sum() / decis["clientes"].sum() * 100
-    cores = [AMARELO if d == 1 else COBALTO if v >= media else CINZA
+    cores = [CORAL if d == 1 else COBALTO if v >= media else CINZA
              for d, v in zip(decis["decil"], decis["pct_conversao"])]
     ax.bar(decis["decil"], decis["pct_conversao"], color=cores, width=0.7,
            edgecolor=[TINTA if d == 1 else "none" for d in decis["decil"]])
@@ -528,7 +547,7 @@ def grafico_decis(decis):
     ax.set_xlabel("Decil da pontuação (1 = 10% mais prováveis)")
     ax.set_ylabel("% de conversão")
     ax.set_ylim(0, decis["pct_conversao"].max() * 1.25)
-    ax.grid(axis="y", color="#e6e9ed")
+    ax.grid(axis="y", color="#ECE6DB")
     ax.set_axisbelow(True)
     ax.set_title(f"Conversão por decil da pontuação (linha: média do teste, {br(media, 2)}%)")
     salvar(fig, "lift_decis.png")
@@ -536,7 +555,7 @@ def grafico_decis(decis):
 
 def imagem_linkedin(t, decis):
     """Imagem 1080x1350 para o post: número grande, o gráfico que prova e a assinatura."""
-    fig = plt.figure(figsize=(7.2, 9), dpi=150, facecolor="#ECEEE9")
+    fig = plt.figure(figsize=(7.2, 9), dpi=150, facecolor="#F3EEE4")
     fig.text(0.07, 0.94, f"Telemarketing de um banco · {t['contatos']} clientes · simulação com dados históricos",
              fontsize=11, color=GRAFITE)
     fig.text(0.07, 0.80, f"{t['top30_vendas']}%", fontsize=64, fontweight="bold", color=TINTA)
@@ -545,7 +564,7 @@ def imagem_linkedin(t, decis):
              f"no começo da campanha e testando no fim: {t['tempo_top30']}%.",
              fontsize=14, color=TINTA, linespacing=1.35)
     ax = fig.add_axes([0.13, 0.17, 0.80, 0.44])
-    ax.set_facecolor("#F7F8F5")
+    ax.set_facecolor("#FBF8F2")
     curva_ganho(ax, decis)
     ax.set_xlabel("Clientes chamados, do mais provável ao menos (%)")
     fig.text(0.07, 0.085, f"E parar depois da {t['parar_depois']}ª ligação economizaria "
@@ -675,6 +694,13 @@ def calcular_numeros(r, modelo, testes, df):
         "parte1": PARTES[0],
         "parte2": PARTES[1],
         "top30_vendas": br(p1["pct_vendas_acum"]),
+        "top30_ic_min": br(modelo[f"ic_captura_{PARTES[0]}_min"] * 100),
+        "top30_ic_max": br(modelo[f"ic_captura_{PARTES[0]}_max"] * 100),
+        "top50_ic_min": br(modelo[f"ic_captura_{PARTES[1]}_min"] * 100),
+        "top50_ic_max": br(modelo[f"ic_captura_{PARTES[1]}_max"] * 100),
+        "auc_ic_min": br(modelo["ic_auc_min"], 3),
+        "auc_ic_max": br(modelo["ic_auc_max"], 3),
+        "repeticoes": inteiro(REPETICOES),
         "top30_ligacoes": br(p1["pct_ligacoes_acum"]),
         "top50_vendas": br(p2["pct_vendas_acum"]),
         "top50_ligacoes": br(p2["pct_ligacoes_acum"]),
@@ -753,12 +779,14 @@ def calcular_numeros(r, modelo, testes, df):
         f"ligar (sem a duração da ligação) foi ajustada em {t['clientes_ajuste']} clientes e testada em "
         f"outros {t['clientes_teste']}. Os 10% com maior pontuação converteram {t['decil1_pct']}% "
         f"({t['decil1_lift']} vezes a média do teste, {t['teste_pct']}%) e os 10% com menor, "
-        f"{t['decil10_pct']}%. AUC no teste sorteado: {t['auc']}; ajustando no começo da campanha e "
+        f"{t['decil10_pct']}%. AUC no teste sorteado: {t['auc']} (intervalo de 95%: {t['auc_ic_min']} a "
+        f"{t['auc_ic_max']}); ajustando no começo da campanha e "
         f"testando no fim: {t['tempo_auc']}.",
         f"Economia, numa simulação com os dados históricos: ligando só para os {PARTES[0]}% mais prováveis, "
         f"o banco teria feito {t['top30_ligacoes']}% das ligações e manteria {t['top30_vendas']}% das "
-        f"vendas; com os {PARTES[1]}% mais prováveis, {t['top50_ligacoes']}% das ligações e "
-        f"{t['top50_vendas']}% das vendas. Na conferência mais dura (ajuste nos {t['pct_ajuste']}% mais "
+        f"vendas (intervalo de 95% por bootstrap com {t['repeticoes']} sorteios: {t['top30_ic_min']}% a "
+        f"{t['top30_ic_max']}%); com os {PARTES[1]}% mais prováveis, {t['top50_ligacoes']}% das ligações e "
+        f"{t['top50_vendas']}% das vendas ({t['top50_ic_min']}% a {t['top50_ic_max']}%). Na conferência mais dura (ajuste nos {t['pct_ajuste']}% mais "
         f"antigos, teste nos {t['pct_teste']}% mais recentes), os {PARTES[0]}% mais prováveis concentrariam "
         f"{t['tempo_top30']}% das vendas.",
     ]
